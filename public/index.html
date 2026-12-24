@@ -2,12 +2,300 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JEPNU</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d3a">
+<title>JEPNU | Pharmacy Learning Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:#101d3a;
+  --blue:#3978c8;
+  --gold:#d7ad58;
+  --light:#f5f7fb;
+  --text:#26344c;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  margin:0;
+  font-family:'Cairo',sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+.container {
+  width:min(1100px,92%);
+  margin:auto;
+}
+header {
+  background:white;
+  padding:15px 0;
+  box-shadow:0 3px 20px #101d3a0d;
+}
+nav {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+.logo {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--navy);
+}
+.logo svg { width:48px;height:55px; }
+.logo h2 { margin:0;font-size:24px;font-weight:900; }
+.logo small { color:#7a8495;font-size:10px; }
+.links { display:flex;gap:24px; }
+.links a {
+  text-decoration:none;
+  color:var(--text);
+  font-size:13px;
+  font-weight:700;
+}
+.links a:hover { color:var(--blue); }
+
+.hero {
+  background:linear-gradient(125deg,#101d3a,#1b3766,#285b91);
+  color:white;
+  padding:85px 0;
+  overflow:hidden;
+}
+.hero-content {
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  align-items:center;
+  gap:40px;
+}
+.tag { color:#f0d18f;font-weight:700;font-size:13px; }
+.hero h1 {
+  font-size:clamp(34px,5vw,54px);
+  line-height:1.5;
+  margin:15px 0;
+}
+.hero h1 span { color:var(--gold); }
+.hero p {
+  color:#d6dfed;
+  line-height:2;
+  max-width:550px;
+}
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:25px;
+}
+.btn {
+  display:inline-block;
+  padding:12px 23px;
+  border-radius:10px;
+  text-decoration:none;
+  font-weight:800;
+  font-size:13px;
+}
+.gold { background:var(--gold);color:var(--navy); }
+.outline { border:1px solid #ffffff70;color:white; }
+.shield {
+  width:220px;
+  max-width:100%;
+  margin:auto;
+  filter:drop-shadow(0 15px 25px #0005);
+}
+.section { padding:70px 0; }
+.heading { text-align:center;margin-bottom:35px; }
+.heading h2 { color:var(--navy);font-size:28px; }
+.heading p { color:#788397;font-size:13px; }
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+.card {
+  background:white;
+  padding:25px;
+  border-radius:17px;
+  border:1px solid #e9edf4;
+  box-shadow:0 8px 25px #101d3a08;
+  transition:.2s;
+}
+.card:hover { transform:translateY(-5px); }
+.icon {
+  width:48px;height:48px;
+  border-radius:13px;
+  display:grid;place-items:center;
+  background:#eaf2fc;
+  color:var(--blue);
+  font-size:24px;
+}
+.card h3 { color:var(--navy);font-size:18px; }
+.card p { color:#788397;font-size:13px;line-height:2; }
+.status {
+  color:#9a762f;
+  background:#fbf3e4;
+  display:inline-block;
+  padding:4px 11px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:700;
+}
+.about {
+  background:#eaf0f8;
+  padding:65px 0;
+  text-align:center;
+}
+.about h2 { color:var(--navy); }
+.about p {
+  max-width:700px;
+  margin:15px auto;
+  line-height:2;
+  color:#66748a;
+  font-size:14px;
+}
+.cta {
+  margin:55px auto;
+  padding:35px;
+  border-radius:20px;
+  text-align:center;
+  background:var(--navy);
+  color:white;
+}
+.cta h2 { color:var(--gold); }
+footer {
+  background:#0b162e;
+  color:#aab6ca;
+  text-align:center;
+  padding:25px;
+  font-size:12px;
+}
+@media(max-width:750px) {
+  .links { display:none; }
+  .hero { padding:55px 0; }
+  .hero-content { grid-template-columns:1fr;text-align:center; }
+  .hero p { margin:auto; }
+  .actions { justify-content:center; }
+  .shield { width:155px; }
+  .cards { grid-template-columns:1fr; }
+  .heading h2 { font-size:23px; }
+}
+</style>
 </head>
+
 <body>
-  <h1>مرحباً بك في JEPNU</h1>
-  <p>منصة طلاب الصيدلة</p>
+
+<header>
+<div class="container">
+<nav>
+  <div class="logo">
+    <svg viewBox="0 0 64 72" aria-label="JEPNU shield">
+      <path d="M32 3 57 12v21c0 17-10 28-25 36C17 61 7 50 7 33V12Z"
+        fill="#101d3a" stroke="#d7ad58" stroke-width="2.5"/>
+      <text x="32" y="43" text-anchor="middle"
+        font-family="Arial" font-size="20" font-weight="bold"
+        fill="#f0d18f">Rx</text>
+      <path d="M22 50h20" stroke="#3978c8" stroke-width="2"/>
+    </svg>
+    <div>
+      <h2>JEPNU</h2>
+      <small>PHARMACY LEARNING HUB</small>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="#home">الرئيسية</a>
+    <a href="#features">الأقسام</a>
+    <a href="#about">عن المنصة</a>
+  </div>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="hero" id="home">
+<div class="container hero-content">
+  <div>
+    <div class="tag">✦ بوابتك إلى مستقبل أكاديمي أفضل</div>
+    <h1>رحلتك في الصيدلة تبدأ من <span>JEPNU</span></h1>
+    <p>
+      منصتك التعليمية المتكاملة لطلاب الصيدلة.
+      نظّم دراستك، طوّر معرفتك، واستعد لخطوتك القادمة بثقة.
+    </p>
+    <div class="actions">
+      <a class="btn gold" href="#features">اكتشف المنصة</a>
+      <a class="btn outline" href="#about">اعرف المزيد</a>
+    </div>
+  </div>
+
+  <svg class="shield" viewBox="0 0 220 250" role="img" aria-label="شعار JEPNU">
+    <path d="M110 8 205 42v78c0 58-37 98-95 122C52 218 15 178 15 120V42Z"
+      fill="#0b1730" stroke="#d7ad58" stroke-width="5"/>
+    <path d="M110 23 189 51v68c0 48-29 81-79 104-50-23-79-56-79-104V51Z"
+      fill="none" stroke="#ffffff55" stroke-width="2"/>
+    <text x="110" y="139" text-anchor="middle"
+      font-family="Arial" font-size="65" font-weight="bold"
+      fill="#f0d18f">Rx</text>
+    <path d="M76 160h68M88 174h44"
+      stroke="#3978c8" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+</div>
+</section>
+
+<section class="section" id="features">
+<div class="container">
+  <div class="heading">
+    <h2>كل أدوات دراستك في مكان واحد</h2>
+    <p>بيئة تعليمية مصممة لتناسب احتياجات طلاب الصيدلة.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="icon">▤</div>
+      <h3>المحاضرات والملفات</h3>
+      <p>الوصول إلى المحاضرات والملفات الدراسية وتنظيمها.</p>
+      <span class="status">قريباً</span>
+    </div>
+
+    <div class="card">
+      <div class="icon">✎</div>
+      <h3>الامتحانات والتقييم</h3>
+      <p>اختبر معلوماتك وتابع مستواك من خلال امتحانات متنوعة.</p>
+      <span class="status">قريباً</span>
+    </div>
+
+    <div class="card">
+      <div class="icon">✧</div>
+      <h3>مساعد الذكاء الاصطناعي</h3>
+      <p>مساعد تعليمي لدعم الفهم والمراجعة وتنظيم الدراسة.</p>
+      <span class="status">قريباً</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="about" id="about">
+<div class="container">
+  <h2>عن JEPNU</h2>
+  <p>
+    JEPNU مشروع تعليمي مستقل يهدف إلى تطوير تجربة طلاب الصيدلة
+    من خلال جمع مصادر الدراسة والأدوات التعليمية الحديثة في منصة واحدة.
+    شعار الدرع ورمز الصيدلة هوية أصلية خاصة بالمشروع،
+    وليس شعاراً رسمياً لأي جامعة.
+  </p>
+</div>
+</section>
+
+<div class="container">
+  <section class="cta">
+    <h2>تعلّم. تطوّر. تميّز.</h2>
+    <p>JEPNU — خطوتك القادمة في رحلتك الأكاديمية.</p>
+  </section>
+</div>
+</main>
+
+<footer>
+  © 2026 JEPNU — Pharmacy Learning Hub
+</footer>
+
 </body>
 </html>
