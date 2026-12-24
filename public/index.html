@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#101d3a">
 <title>JEPNU | Pharmacy Learning Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-
 <style>
 :root{--navy:#101d3a;--blue:#3978c8;--gold:#d7ad58;--light:#f5f7fb;--text:#26344c}
 *{box-sizing:border-box}
@@ -22,7 +21,6 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:15px}
 .logo small{color:#7a8495;font-size:10px}
 .links{display:flex;gap:24px}
 .links a{text-decoration:none;color:var(--text);font-size:13px;font-weight:700}
-.links a:hover{color:var(--blue)}
 .hero{background:linear-gradient(125deg,#101d3a,#1b3766,#285b91);color:white;padding:85px 0;overflow:hidden}
 .hero-content{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:40px}
 .tag{color:#f0d18f;font-weight:700;font-size:13px}
@@ -57,22 +55,19 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:15px}
 .auth-card button:disabled{opacity:.6;cursor:wait}
 .auth-message{margin-top:18px;padding:12px;border-radius:9px;background:#f4f7fb;color:var(--navy);line-height:1.8;font-size:13px;min-height:20px;overflow-wrap:anywhere}
 .auth-divider{border:0;border-top:1px solid #e8edf4;margin:25px 0}
-#studentAccount{display:none}
+#studentAccount,#resetPanel{display:none}
 .resend{background:#fff;color:var(--navy);border:1px solid var(--blue)}
+.text-button{background:none;color:var(--blue);border:0;cursor:pointer;font-family:inherit;font-weight:700}
 footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size:12px}
 @media(max-width:750px){
-.links{display:none}
-.hero{padding:55px 0}
+.links{display:none}.hero{padding:55px 0}
 .hero-content{grid-template-columns:1fr;text-align:center}
-.hero p{margin:auto}
-.actions{justify-content:center}
-.shield{width:155px}
-.cards{grid-template-columns:1fr}
+.hero p{margin:auto}.actions{justify-content:center}
+.shield{width:155px}.cards{grid-template-columns:1fr}
 .heading h2{font-size:23px}
 }
 </style>
 </head>
-
 <body>
 <header>
 <div class="container">
@@ -140,6 +135,7 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <div id="registerPanel">
 <h3>إنشاء حساب جديد</h3>
 <input id="studentName" type="text" placeholder="الاسم بالكامل" autocomplete="name">
+<input id="universityId" type="text" inputmode="numeric" maxlength="8" placeholder="الرقم الجامعي (8 أرقام)" autocomplete="off">
 <input id="studentEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
 <input id="studentPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="new-password">
 <button class="btn gold" id="signupBtn" type="button">إنشاء الحساب</button>
@@ -151,6 +147,12 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
 <input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password">
 <button class="btn gold" id="loginBtn" type="button">تسجيل الدخول</button>
+<button class="text-button" id="forgotBtn" type="button">نسيت كلمة المرور؟</button>
+</div>
+<div id="resetPanel">
+<h3>تعيين كلمة مرور جديدة</h3>
+<input id="newPassword" type="password" placeholder="كلمة المرور الجديدة (6 أحرف على الأقل)" autocomplete="new-password">
+<button class="btn gold" id="savePasswordBtn" type="button">حفظ كلمة المرور الجديدة</button>
 </div>
 <div id="studentAccount">
 <h3>تم تسجيل دخولك</h3>
@@ -168,7 +170,6 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <p>JEPNU مشروع تعليمي مستقل يهدف إلى تطوير تجربة طلاب الصيدلة من خلال جمع مصادر الدراسة والأدوات التعليمية الحديثة في منصة واحدة. شعار الدرع ورمز الصيدلة هوية أصلية خاصة بالمشروع، وليس شعاراً رسمياً لأي جامعة.</p>
 </div>
 </section>
-
 <div class="container">
 <section class="cta">
 <h2>تعلّم. تطوّر. تميّز.</h2>
@@ -176,7 +177,6 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 </section>
 </div>
 </main>
-
 <footer>© 2026 JEPNU — Pharmacy Learning Hub</footer>
 
 <script type="module">
@@ -186,13 +186,17 @@ const SUPABASE_URL = 'https://wvlasmqmwdekkbiwjtmc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn';
 const REDIRECT_URL = window.location.origin + '/';
 
-const msg = document.getElementById('authMessage');
-const signupBtn = document.getElementById('signupBtn');
-const loginBtn = document.getElementById('loginBtn');
-const resendBtn = document.getElementById('resendBtn');
-const logoutBtn = document.getElementById('logoutBtn');
+const $ = id => document.getElementById(id);
+const msg = $('authMessage');
+const signupBtn = $('signupBtn');
+const loginBtn = $('loginBtn');
+const resendBtn = $('resendBtn');
+const logoutBtn = $('logoutBtn');
+const forgotBtn = $('forgotBtn');
+const savePasswordBtn = $('savePasswordBtn');
 
 let db;
+let recoveryMode = false;
 
 function showMessage(message) {
   msg.textContent = message;
@@ -204,25 +208,39 @@ function setBusy(button, busy, normalText) {
 }
 
 function showLoggedIn(user) {
-  document.getElementById('registerPanel').style.display = 'none';
-  document.getElementById('loginPanel').style.display = 'none';
-  document.getElementById('studentAccount').style.display = 'block';
-  document.getElementById('studentEmailDisplay').textContent = user.email || 'تم تسجيل الدخول';
+  $('registerPanel').style.display = 'none';
+  $('loginPanel').style.display = 'none';
+  $('resetPanel').style.display = 'none';
+  $('studentAccount').style.display = 'block';
+  $('studentEmailDisplay').textContent = user.email || 'تم تسجيل الدخول';
 }
 
 function showLoggedOut() {
-  document.getElementById('registerPanel').style.display = 'block';
-  document.getElementById('loginPanel').style.display = 'block';
-  document.getElementById('studentAccount').style.display = 'none';
+  $('registerPanel').style.display = 'block';
+  $('loginPanel').style.display = 'block';
+  $('resetPanel').style.display = 'none';
+  $('studentAccount').style.display = 'none';
+}
+
+function showRecovery() {
+  recoveryMode = true;
+  $('registerPanel').style.display = 'none';
+  $('loginPanel').style.display = 'none';
+  $('studentAccount').style.display = 'none';
+  $('resetPanel').style.display = 'block';
+  showMessage('اكتب كلمة المرور الجديدة.');
 }
 
 async function initialize() {
   try {
     db = createClient(SUPABASE_URL, SUPABASE_KEY);
-    const { data, error } = await db.auth.getSession();
-    if (error) throw error;
 
-    if (data.session) {
+    const {data,error} = await db.auth.getSession();
+    if(error) throw error;
+
+    if(window.location.hash.includes('type=recovery')) {
+      showRecovery();
+    } else if(data.session) {
       showLoggedIn(data.session.user);
       showMessage('أنت مسجل الدخول بالفعل.');
     } else {
@@ -230,113 +248,160 @@ async function initialize() {
       showMessage('نظام التسجيل جاهز.');
     }
 
-    db.auth.onAuthStateChange((event, session) => {
-      if (session) showLoggedIn(session.user);
-      else showLoggedOut();
+    db.auth.onAuthStateChange((event,session) => {
+      if(event === 'PASSWORD_RECOVERY') {
+        showRecovery();
+      } else if(session && !recoveryMode) {
+        showLoggedIn(session.user);
+      } else if(!session && !recoveryMode) {
+        showLoggedOut();
+      }
     });
-  } catch (error) {
-    showMessage('تعذر تشغيل نظام الحسابات: ' + error.message);
+  } catch(error) {
+    showMessage('تعذر تشغيل نظام الحسابات: '+error.message);
   }
 }
 
-signupBtn.addEventListener('click', async () => {
-  if (!db) return showMessage('نظام الحسابات لم يكتمل تحميله. حدّث الصفحة وحاول مجدداً.');
+$('universityId').addEventListener('input',event => {
+  event.target.value = event.target.value.replace(/\D/g,'').slice(0,8);
+});
 
-  const name = document.getElementById('studentName').value.trim();
-  const email = document.getElementById('studentEmail').value.trim();
-  const password = document.getElementById('studentPassword').value;
+signupBtn.addEventListener('click',async () => {
+  if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
 
-  if (!name || !email || !password) return showMessage('من فضلك أكمل الاسم والبريد الإلكتروني وكلمة المرور.');
-  if (password.length < 6) return showMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+  const name = $('studentName').value.trim();
+  const universityId = $('universityId').value.trim();
+  const email = $('studentEmail').value.trim();
+  const password = $('studentPassword').value;
 
-  setBusy(signupBtn, true, 'إنشاء الحساب');
+  if(!name || !universityId || !email || !password)
+    return showMessage('أكمل جميع البيانات المطلوبة.');
+
+  if(!/^[0-9]{8}$/.test(universityId))
+    return showMessage('الرقم الجامعي يجب أن يتكون من 8 أرقام بالضبط.');
+
+  if(password.length < 6)
+    return showMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+
+  setBusy(signupBtn,true,'إنشاء الحساب');
   showMessage('جاري إنشاء الحساب...');
 
   try {
-    const { data, error } = await db.auth.signUp({
+    const {data,error} = await db.auth.signUp({
       email,
       password,
-      options: {
-        emailRedirectTo: REDIRECT_URL,
-        data: { display_name: name }
+      options:{
+        emailRedirectTo:REDIRECT_URL,
+        data:{
+          display_name:name,
+          university_id:universityId
+        }
       }
     });
 
-    if (error) throw error;
+    if(error) throw error;
 
-    if (data.session) {
+    if(data.session) {
       showLoggedIn(data.user);
       showMessage('تم إنشاء الحساب وتسجيل الدخول بنجاح.');
     } else {
-      document.getElementById('studentEmail').value = email;
-      showMessage('تم إرسال طلب التسجيل. راجع بريدك الإلكتروني لتأكيد الحساب.');
+      showMessage('تم إرسال رسالة تأكيد الحساب إلى بريدك الإلكتروني.');
     }
-  } catch (error) {
-    showMessage('تعذر إنشاء الحساب: ' + error.message);
+  } catch(error) {
+    if(error.message.includes('profiles_university_id_unique'))
+      showMessage('هذا الرقم الجامعي مستخدم بالفعل في حساب آخر.');
+    else if(error.message.includes('University ID must'))
+      showMessage('اكتب الرقم الجامعي الصحيح المكون من 8 أرقام.');
+    else
+      showMessage('تعذر إنشاء الحساب: '+error.message);
   } finally {
-    setBusy(signupBtn, false, 'إنشاء الحساب');
+    setBusy(signupBtn,false,'إنشاء الحساب');
   }
 });
 
-resendBtn.addEventListener('click', async () => {
-  if (!db) return showMessage('نظام الحسابات لم يكتمل تحميله. حدّث الصفحة وحاول مجدداً.');
+resendBtn.addEventListener('click',async () => {
+  const email = $('studentEmail').value.trim();
+  if(!email) return showMessage('اكتب بريدك الإلكتروني أولاً.');
 
-  const email = document.getElementById('studentEmail').value.trim();
-
-  if (!email) return showMessage('اكتب البريد الإلكتروني الذي سجلت به الحساب أولاً.');
-
-  setBusy(resendBtn, true, 'إعادة إرسال رسالة التأكيد');
-  showMessage('جاري إرسال رسالة التأكيد...');
-
+  setBusy(resendBtn,true,'إعادة إرسال رسالة التأكيد');
   try {
-    const { error } = await db.auth.resend({
-      type: 'signup',
+    const {error} = await db.auth.resend({
+      type:'signup',
       email,
-      options: { emailRedirectTo: REDIRECT_URL }
+      options:{emailRedirectTo:REDIRECT_URL}
     });
-
-    if (error) throw error;
-    showMessage('تم طلب إعادة إرسال رسالة التأكيد. افحص بريدك الإلكتروني وصندوق Spam.');
-  } catch (error) {
-    showMessage('تعذر إعادة إرسال الرسالة: ' + error.message);
+    if(error) throw error;
+    showMessage('تم طلب إعادة إرسال رسالة التأكيد. افحص بريدك وصندوق Spam.');
+  } catch(error) {
+    showMessage('تعذر إرسال الرسالة: '+error.message);
   } finally {
-    setBusy(resendBtn, false, 'إعادة إرسال رسالة التأكيد');
+    setBusy(resendBtn,false,'إعادة إرسال رسالة التأكيد');
   }
 });
 
-loginBtn.addEventListener('click', async () => {
-  if (!db) return showMessage('نظام الحسابات لم يكتمل تحميله. حدّث الصفحة وحاول مجدداً.');
+loginBtn.addEventListener('click',async () => {
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  if(!email || !password) return showMessage('اكتب البريد وكلمة المرور.');
 
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
-
-  if (!email || !password) return showMessage('اكتب البريد الإلكتروني وكلمة المرور.');
-
-  setBusy(loginBtn, true, 'تسجيل الدخول');
-  showMessage('جاري تسجيل الدخول...');
-
+  setBusy(loginBtn,true,'تسجيل الدخول');
   try {
-    const { data, error } = await db.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+    const {data,error} = await db.auth.signInWithPassword({email,password});
+    if(error) throw error;
     showLoggedIn(data.user);
     showMessage('تم تسجيل الدخول بنجاح.');
-  } catch (error) {
-    showMessage('تعذر تسجيل الدخول: ' + error.message);
+  } catch(error) {
+    showMessage('تعذر تسجيل الدخول: '+error.message);
   } finally {
-    setBusy(loginBtn, false, 'تسجيل الدخول');
+    setBusy(loginBtn,false,'تسجيل الدخول');
   }
 });
 
-logoutBtn.addEventListener('click', async () => {
-  if (!db) return;
+forgotBtn.addEventListener('click',async () => {
+  const email = $('loginEmail').value.trim();
+  if(!email) return showMessage('اكتب بريدك الإلكتروني في خانة تسجيل الدخول أولاً.');
 
+  setBusy(forgotBtn,true,'نسيت كلمة المرور؟');
   try {
-    const { error } = await db.auth.signOut();
-    if (error) throw error;
+    const {error} = await db.auth.resetPasswordForEmail(email,{
+      redirectTo:REDIRECT_URL
+    });
+    if(error) throw error;
+    showMessage('تم طلب إرسال رابط استعادة كلمة المرور. افحص بريدك الإلكتروني.');
+  } catch(error) {
+    showMessage('تعذر إرسال رابط الاستعادة: '+error.message);
+  } finally {
+    setBusy(forgotBtn,false,'نسيت كلمة المرور؟');
+  }
+});
+
+savePasswordBtn.addEventListener('click',async () => {
+  const password = $('newPassword').value;
+  if(password.length < 6)
+    return showMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+
+  setBusy(savePasswordBtn,true,'حفظ كلمة المرور الجديدة');
+  try {
+    const {error} = await db.auth.updateUser({password});
+    if(error) throw error;
+    recoveryMode = false;
+    showMessage('تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.');
+    await db.auth.signOut();
+    showLoggedOut();
+  } catch(error) {
+    showMessage('تعذر تغيير كلمة المرور: '+error.message);
+  } finally {
+    setBusy(savePasswordBtn,false,'حفظ كلمة المرور الجديدة');
+  }
+});
+
+logoutBtn.addEventListener('click',async () => {
+  const {error} = await db.auth.signOut();
+  if(error) showMessage('تعذر تسجيل الخروج: '+error.message);
+  else {
+    recoveryMode = false;
     showLoggedOut();
     showMessage('تم تسجيل الخروج.');
-  } catch (error) {
-    showMessage('تعذر تسجيل الخروج: ' + error.message);
   }
 });
 
