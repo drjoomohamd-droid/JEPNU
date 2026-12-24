@@ -91,7 +91,11 @@ export default {
 
         return Response.json({
           success: true,
-          answer: result.response || "لم أتمكن من إنشاء إجابة."
+          answer:
+  result.response ||
+  result.choices?.[0]?.message?.content ||
+  result.result?.response ||
+  JSON.stringify(result)
         });
 
       } catch (error) {
