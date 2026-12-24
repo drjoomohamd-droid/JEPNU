@@ -39,6 +39,8 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:15px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{background:white;padding:25px;border-radius:17px;border:1px solid #e9edf4;box-shadow:0 8px 25px #101d3a08;transition:.2s}
 .card:hover{transform:translateY(-5px)}
+.feature-link{display:block;text-decoration:none;color:inherit}
+.feature-link:focus{outline:2px solid var(--blue);outline-offset:3px}
 .icon{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:#eaf2fc;color:var(--blue);font-size:24px}
 .card h3{color:var(--navy);font-size:18px}
 .card p{color:#788397;font-size:13px;line-height:2}
@@ -118,9 +120,26 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <p>بيئة تعليمية مصممة لتناسب احتياجات طلاب الصيدلة.</p>
 </div>
 <div class="cards">
-<div class="card"><div class="icon">▤</div><h3>المحاضرات والملفات</h3><p>الوصول إلى المحاضرات والملفات الدراسية وتنظيمها.</p><span class="status">قريباً</span></div>
-<div class="card"><div class="icon">✎</div><h3>الامتحانات والتقييم</h3><p>اختبر معلوماتك وتابع مستواك من خلال امتحانات متنوعة.</p><span class="status">قريباً</span></div>
-<div class="card"><div class="icon">✧</div><h3>مساعد الذكاء الاصطناعي</h3><p>مساعد تعليمي لدعم الفهم والمراجعة وتنظيم الدراسة.</p><span class="status">قريباً</span></div>
+<div class="card">
+<div class="icon">▤</div>
+<h3>المحاضرات والملفات</h3>
+<p>الوصول إلى المحاضرات والملفات الدراسية وتنظيمها.</p>
+<span class="status">قريباً</span>
+</div>
+
+<div class="card">
+<div class="icon">✎</div>
+<h3>الامتحانات والتقييم</h3>
+<p>اختبر معلوماتك وتابع مستواك من خلال امتحانات متنوعة.</p>
+<span class="status">قريباً</span>
+</div>
+
+<a class="card feature-link" href="/ai.html">
+<div class="icon">✧</div>
+<h3>مساعد الذكاء الاصطناعي</h3>
+<p>اسأل، افهم، وراجع دروسك مع مساعد JEPNU الذكي.</p>
+<span class="status">افتح المساعد ←</span>
+</a>
 </div>
 </div>
 </section>
