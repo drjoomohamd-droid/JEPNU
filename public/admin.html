@@ -25,9 +25,14 @@ button{background:#173966;color:white;cursor:pointer;border:0;margin:5px}
 </header>
 
 <main>
-<div class="panel">
-<h3>التحقق من حساب المالك</h3>
-<p id="account">جارٍ التحقق من تسجيل الدخول...</p>
+<div class="panel" id="loginPanel">
+<h3>تسجيل دخول المالك</h3>
+<form id="loginForm">
+<input id="email" type="email" placeholder="البريد الإلكتروني" required>
+<input id="password" type="password" placeholder="كلمة المرور" required>
+<button type="submit">تسجيل الدخول</button>
+</form>
+<p id="account"></p>
 </div>
 
 <div id="dashboard" class="hidden">
@@ -177,7 +182,24 @@ const {error}=await db
 
 message(error?'تعذر الإلغاء: '+error.message:'تم إلغاء صلاحيات المشرف.');
 };
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
 
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message('خطأ في تسجيل الدخول: ' + error.message);
+    return;
+  }
+
+  location.reload();
+});
 start();
 </script>
 </body>
