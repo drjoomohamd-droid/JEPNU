@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d3a">
+<title>JEPNU | AI Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#26344c;font-family:Cairo,sans-serif}
+header{background:#101d3a;color:white;padding:18px}
+.container{width:min(850px,94%);margin:auto}
+header a{color:#f0d18f;text-decoration:none;font-weight:bold}
+h1{font-size:22px;margin:10px 0}
+main{padding:25px 0}
+.card{background:white;border-radius:16px;padding:20px;box-shadow:0 5px 22px #101d3a12}
+select,textarea,button{width:100%;font-family:inherit;border-radius:10px;padding:13px;margin:8px 0;font-size:14px}
+select,textarea{border:1px solid #dce2ec;background:white}
+textarea{min-height:120px;resize:vertical}
+button{background:#d7ad58;color:#101d3a;border:0;font-weight:800;cursor:pointer}
+button:disabled{opacity:.6}
+.answer{white-space:pre-wrap;line-height:2;background:#f4f7fb;border-radius:12px;padding:15px;margin-top:15px;min-height:70px;overflow-wrap:anywhere}
+.note{font-size:12px;color:#788397;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+<div class="container">
+<a href="/">← العودة للمنصة</a>
+<h1>✧ مساعد JEPNU الذكي</h1>
+<div>مساعدك التعليمي في دراسة الصيدلة</div>
+</div>
+</header>
+<main class="container">
+<div class="card">
+<label for="subject">المادة الدراسية</label>
+<select id="subject">
+<option>Organic Chemistry</option>
+<option>Analytical Chemistry</option>
+<option>Medicinal Plants</option>
+<option>Pharmacy Orientation</option>
+<option>Pharmacology</option>
+<option>General Pharmacy</option>
+</select>
+
+<label for="question">اكتب سؤالك</label>
+<textarea id="question" maxlength="4000" placeholder="اكتب سؤالك الدراسي هنا..."></textarea>
+
+<button id="send">إرسال السؤال</button>
+<p class="note">المساعد أداة تعليمية للمساعدة في الفهم والمراجعة. راجع المعلومات العلمية مع مراجع المقرر.</p>
+<div id="answer" class="answer">إجابة المساعد ستظهر هنا.</div>
+</div>
+</main>
+
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL='https://wvlasmqmwdekkbiwjtmc.supabase.co';
+const SUPABASE_KEY='sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn';
+
+const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const send=document.getElementById('send');
+const question=document.getElementById('question');
+const answer=document.getElementById('answer');
+
+send.addEventListener('click',async()=>{
+ const text=question.value.trim();
+ const subject=document.getElementById('subject').value;
+
+ if(!text){
+  answer.textContent='اكتب سؤالك أولاً.';
+  return;
+ }
+
+ send.disabled=true;
+ send.textContent='جاري التفكير...';
+ answer.textContent='جاري تجهيز الإجابة...';
+
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+
+  if(error) throw error;
+
+  if(!session){
+   answer.textContent='يجب تسجيل الدخول أولاً. ارجع للمنصة وسجّل دخولك.';
+   return;
+  }
+
+  const response=await fetch('/api/ai',{
+   method:'POST',
+   headers:{
+    'Content-Type':'application/json',
+    'Authorization':'Bearer '+session.access_token
+   },
+   body:JSON.stringify({question:text,subject})
+  });
+
+  const result=await response.json();
+
+  if(!response.ok) throw new Error(result.error||'حدث خطأ أثناء الاتصال بالمساعد.');
+
+  answer.textContent=result.answer||'لم تصل إجابة.';
+ }catch(error){
+  answer.textContent='حدث خطأ: '+error.message;
+ }finally{
+  send.disabled=false;
+  send.textContent='إرسال السؤال';
+ }
+});
+</script>
+</body>
+</html>
