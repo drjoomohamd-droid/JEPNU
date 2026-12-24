@@ -313,13 +313,78 @@ footer {
   <section class="cta">
     <h2>تعلّم. تطوّر. تميّز.</h2>
     <p>JEPNU — خطوتك القادمة في رحلتك الأكاديمية.</p>
-  </section>
+  </section><section class="section" id="account">
+  <div class="container">
+    <div class="heading">
+      <h2>حساب الطالب</h2>
+      <p>أنشئ حسابك للوصول إلى منصة JEPNU.</p>
+    </div>
+
+    <div class="card">
+      <h3>إنشاء حساب جديد</h3>
+      <input id="studentName" type="text" placeholder="الاسم بالكامل">
+      <input id="studentEmail" type="email" placeholder="البريد الإلكتروني">
+      <input id="studentPassword" type="password" placeholder="كلمة المرور">
+      <button class="btn gold" id="signupBtn" type="button">إنشاء الحساب</button>
+
+      <hr>
+
+      <h3>لديك حساب بالفعل؟</h3>
+      <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
+      <input id="loginPassword" type="password" placeholder="كلمة المرور">
+      <button class="btn gold" id="loginBtn" type="button">تسجيل الدخول</button>
+
+      <p id="authMessage"></p>
+    </div>
+  </div>
+</section>
 </div>
 </main>
 
 <footer>
   © 2026 JEPNU — Pharmacy Learning Hub
 </footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+const db = createClient(
+  'https://wvlasmqmwdekkbiwjtmc.supabase.co',
+  'sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn'
+);
+
+const msg = document.getElementById('authMessage');
+
+document.getElementById('signupBtn').addEventListener('click', async () => {
+  const name = document.getElementById('studentName').value.trim();
+  const email = document.getElementById('studentEmail').value.trim();
+  const password = document.getElementById('studentPassword').value;
+
+  if (!name || !email || password.length < 6) {
+    msg.textContent = 'اكتب الاسم والبريد وكلمة مرور لا تقل عن 6 أحرف.';
+    return;
+  }
+
+  const { error } = await db.auth.signUp({
+    email,
+    password,
+    options: { data: { display_name: name } }
+  });
+
+  msg.textContent = error
+    ? 'تعذر إنشاء الحساب: ' + error.message
+    : 'تم إرسال طلب التسجيل. راجع بريدك الإلكتروني لتأكيد الحساب إذا طُلب منك ذلك.';
+});
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  const { error } = await db.auth.signInWithPassword({ email, password });
+
+  msg.textContent = error
+    ? 'تعذر تسجيل الدخول: ' + error.message
+    : 'تم تسجيل الدخول بنجاح.';
+});
+</script>
 </body>
 </html>
