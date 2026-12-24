@@ -352,6 +352,7 @@ const db = createClient(
 );
 
 const msg = document.getElementById('authMessage');
+msg.textContent = 'نظام التسجيل جاهز.';
 
 document.getElementById('signupBtn').addEventListener('click', async () => {
   const name = document.getElementById('studentName').value.trim();
