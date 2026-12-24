@@ -4,6 +4,9 @@
   "name": "jepnu",
   "main": "src/index.js",
   "compatibility_date": "2026-12-24",
+  "ai": {
+    "binding": "AI"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
