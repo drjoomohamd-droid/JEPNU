@@ -94,6 +94,9 @@ nav {
   text-decoration:none;
   font-weight:800;
   font-size:13px;
+  border:0;
+  cursor:pointer;
+  font-family:inherit;
 }
 .gold { background:var(--gold);color:var(--navy); }
 .outline { border:1px solid #ffffff70;color:white; }
@@ -162,6 +165,52 @@ nav {
   color:white;
 }
 .cta h2 { color:var(--gold); }
+
+.auth-card {
+  max-width:560px;
+  margin:auto;
+}
+.auth-card input {
+  display:block;
+  width:100%;
+  padding:13px;
+  margin:12px 0;
+  border:1px solid #dce2ec;
+  border-radius:9px;
+  font-family:inherit;
+  font-size:14px;
+  outline:none;
+}
+.auth-card input:focus {
+  border-color:var(--blue);
+}
+.auth-card button {
+  width:100%;
+  margin-top:10px;
+}
+.auth-card button:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+.auth-message {
+  margin-top:18px;
+  padding:12px;
+  border-radius:9px;
+  background:#f4f7fb;
+  color:var(--navy);
+  line-height:1.8;
+  font-size:13px;
+  min-height:20px;
+  overflow-wrap:anywhere;
+}
+.auth-divider {
+  border:0;
+  border-top:1px solid #e8edf4;
+  margin:25px 0;
+}
+#studentAccount {
+  display:none;
+}
 footer {
   background:#0b162e;
   color:#aab6ca;
@@ -203,9 +252,9 @@ footer {
   </div>
 
   <div class="links">
-<a href="#account">حساب الطالب</a>
     <a href="#home">الرئيسية</a>
     <a href="#features">الأقسام</a>
+    <a href="#account">حساب الطالب</a>
     <a href="#about">عن المنصة</a>
   </div>
 </nav>
@@ -275,28 +324,42 @@ footer {
 </section>
 
 <section class="section" id="account">
-  <div class="container">
-    <div class="heading">
-      <h2>حساب الطالب</h2>
-      <p>أنشئ حسابك للوصول إلى المنصة التعليمية.</p>
-    </div>
-
-    <div class="card">
-      <h3>إنشاء حساب جديد</h3>
-      <input id="studentName" type="text" placeholder="الاسم بالكامل" required>
-      <input id="studentEmail" type="email" placeholder="البريد الإلكتروني" required>
-      <input id="studentPassword" type="password" placeholder="كلمة المرور" required>
-      <button class="btn gold" id="signupBtn" type="button">إنشاء الحساب</button>
-
-      <hr>
-      <h3>لديك حساب بالفعل؟</h3>
-      <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
-      <input id="loginPassword" type="password" placeholder="كلمة المرور">
-      <button class="btn gold" id="loginBtn" type="button">تسجيل الدخول</button>
-      <p id="authMessage"></p>
-    </div>
+<div class="container">
+  <div class="heading">
+    <h2>حساب الطالب</h2>
+    <p>أنشئ حسابك للوصول إلى منصة JEPNU التعليمية.</p>
   </div>
+
+  <div class="card auth-card">
+    <div id="registerPanel">
+      <h3>إنشاء حساب جديد</h3>
+      <input id="studentName" type="text" placeholder="الاسم بالكامل" autocomplete="name">
+      <input id="studentEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+      <input id="studentPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="new-password">
+      <button class="btn gold" id="signupBtn" type="button">إنشاء الحساب</button>
+    </div>
+
+    <hr class="auth-divider">
+
+    <div id="loginPanel">
+      <h3>لديك حساب بالفعل؟</h3>
+      <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+      <input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+      <button class="btn gold" id="loginBtn" type="button">تسجيل الدخول</button>
+    </div>
+
+    <div id="studentAccount">
+      <h3>تم تسجيل دخولك</h3>
+      <p id="studentEmailDisplay"></p>
+      <button class="btn gold" id="logoutBtn" type="button">تسجيل الخروج</button>
+    </div>
+
+    <p class="auth-message" id="authMessage" aria-live="polite">جاري تجهيز نظام الحسابات...</p>
+  </div>
+</div>
 </section>
+
+<section class="about" id="about">
 <div class="container">
   <h2>عن JEPNU</h2>
   <p>
@@ -312,80 +375,181 @@ footer {
   <section class="cta">
     <h2>تعلّم. تطوّر. تميّز.</h2>
     <p>JEPNU — خطوتك القادمة في رحلتك الأكاديمية.</p>
-  </section><section class="section" id="account">
-  <div class="container">
-    <div class="heading">
-      <h2>حساب الطالب</h2>
-      <p>أنشئ حسابك للوصول إلى منصة JEPNU.</p>
-    </div>
-
-    <div class="card">
-      <h3>إنشاء حساب جديد</h3>
-      <input id="studentName" type="text" placeholder="الاسم بالكامل">
-      <input id="studentEmail" type="email" placeholder="البريد الإلكتروني">
-      <input id="studentPassword" type="password" placeholder="كلمة المرور">
-      <button class="btn gold" id="signupBtn" type="button">إنشاء الحساب</button>
-
-      <hr>
-
-      <h3>لديك حساب بالفعل؟</h3>
-      <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
-      <input id="loginPassword" type="password" placeholder="كلمة المرور">
-      <button class="btn gold" id="loginBtn" type="button">تسجيل الدخول</button>
-
-      <p id="authMessage"></p>
-    </div>
-  </div>
-</section>
+  </section>
 </div>
 </main>
 
 <footer>
   © 2026 JEPNU — Pharmacy Learning Hub
 </footer>
+
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const db = createClient(
-  'https://wvlasmqmwdekkbiwjtmc.supabase.co',
-  'sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn'
-);
+const SUPABASE_URL = 'https://wvlasmqmwdekkbiwjtmc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn';
 
 const msg = document.getElementById('authMessage');
-msg.textContent = 'نظام التسجيل جاهز.';
+const signupBtn = document.getElementById('signupBtn');
+const loginBtn = document.getElementById('loginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
 
-document.getElementById('signupBtn').addEventListener('click', async () => {
-  msg.textContent = 'تم الضغط على زر إنشاء الحساب.';
+let db;
+
+function showMessage(message) {
+  msg.textContent = message;
+}
+
+function setBusy(button, busy, normalText) {
+  button.disabled = busy;
+  button.textContent = busy ? 'جارٍ التنفيذ...' : normalText;
+}
+
+function showLoggedIn(user) {
+  document.getElementById('registerPanel').style.display = 'none';
+  document.getElementById('loginPanel').style.display = 'none';
+  document.getElementById('studentAccount').style.display = 'block';
+  document.getElementById('studentEmailDisplay').textContent =
+    user.email || 'تم تسجيل الدخول';
+}
+
+function showLoggedOut() {
+  document.getElementById('registerPanel').style.display = 'block';
+  document.getElementById('loginPanel').style.display = 'block';
+  document.getElementById('studentAccount').style.display = 'none';
+}
+
+async function initialize() {
+  try {
+    db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+      showLoggedIn(data.session.user);
+      showMessage('أنت مسجل الدخول بالفعل.');
+    } else {
+      showLoggedOut();
+      showMessage('نظام التسجيل جاهز.');
+    }
+
+    db.auth.onAuthStateChange((event, session) => {
+      if (session) {
+        showLoggedIn(session.user);
+      } else {
+        showLoggedOut();
+      }
+    });
+
+  } catch (error) {
+    showMessage('تعذر تشغيل نظام الحسابات: ' + error.message);
+  }
+}
+
+signupBtn.addEventListener('click', async () => {
+  if (!db) {
+    showMessage('نظام الحسابات لم يكتمل تحميله. حدّث الصفحة وحاول مجدداً.');
+    return;
+  }
+
   const name = document.getElementById('studentName').value.trim();
   const email = document.getElementById('studentEmail').value.trim();
   const password = document.getElementById('studentPassword').value;
 
-  if (!name || !email || password.length < 6) {
-    msg.textContent = 'اكتب الاسم والبريد وكلمة مرور لا تقل عن 6 أحرف.';
+  if (!name || !email || !password) {
+    showMessage('من فضلك أكمل الاسم والبريد الإلكتروني وكلمة المرور.');
     return;
   }
 
-  const { error } = await db.auth.signUp({
-    email,
-    password,
-    options: { data: { display_name: name } }
-  });
+  if (password.length < 6) {
+    showMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+    return;
+  }
 
-  msg.textContent = error
-    ? 'تعذر إنشاء الحساب: ' + error.message
-    : 'تم إرسال طلب التسجيل. راجع بريدك الإلكتروني لتأكيد الحساب إذا طُلب منك ذلك.';
+  setBusy(signupBtn, true, 'إنشاء الحساب');
+  showMessage('جاري إنشاء الحساب...');
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          display_name: name
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      showLoggedIn(data.user);
+      showMessage('تم إنشاء الحساب وتسجيل الدخول بنجاح.');
+    } else {
+      showMessage('تم إرسال طلب التسجيل. راجع بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.');
+    }
+
+  } catch (error) {
+    showMessage('تعذر إنشاء الحساب: ' + error.message);
+  } finally {
+    setBusy(signupBtn, false, 'إنشاء الحساب');
+  }
 });
 
-document.getElementById('loginBtn').addEventListener('click', async () => {
+loginBtn.addEventListener('click', async () => {
+  if (!db) {
+    showMessage('نظام الحسابات لم يكتمل تحميله. حدّث الصفحة وحاول مجدداً.');
+    return;
+  }
+
   const email = document.getElementById('loginEmail').value.trim();
   const password = document.getElementById('loginPassword').value;
 
-  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (!email || !password) {
+    showMessage('اكتب البريد الإلكتروني وكلمة المرور.');
+    return;
+  }
 
-  msg.textContent = error
-    ? 'تعذر تسجيل الدخول: ' + error.message
-    : 'تم تسجيل الدخول بنجاح.';
+  setBusy(loginBtn, true, 'تسجيل الدخول');
+  showMessage('جاري تسجيل الدخول...');
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    showLoggedIn(data.user);
+    showMessage('تم تسجيل الدخول بنجاح.');
+
+  } catch (error) {
+    showMessage('تعذر تسجيل الدخول: ' + error.message);
+  } finally {
+    setBusy(loginBtn, false, 'تسجيل الدخول');
+  }
 });
+
+logoutBtn.addEventListener('click', async () => {
+  if (!db) return;
+
+  try {
+    const { error } = await db.auth.signOut();
+    if (error) throw error;
+
+    showLoggedOut();
+    showMessage('تم تسجيل الخروج.');
+
+  } catch (error) {
+    showMessage('تعذر تسجيل الخروج: ' + error.message);
+  }
+});
+
+initialize();
 </script>
+
 </body>
 </html>
