@@ -355,6 +355,7 @@ const msg = document.getElementById('authMessage');
 msg.textContent = 'نظام التسجيل جاهز.';
 
 document.getElementById('signupBtn').addEventListener('click', async () => {
+  msg.textContent = 'تم الضغط على زر إنشاء الحساب.';
   const name = document.getElementById('studentName').value.trim();
   const email = document.getElementById('studentEmail').value.trim();
   const password = document.getElementById('studentPassword').value;
