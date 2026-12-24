@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEPNU | لوحة إدارة المشرفين</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f6fb;margin:0;color:#17243d}
+header{background:#101d3a;color:white;padding:20px;text-align:center}
+main{max-width:850px;margin:25px auto;padding:20px}
+.panel{background:white;padding:22px;border-radius:15px;margin-bottom:18px;box-shadow:0 3px 15px #0001}
+input,select,button{padding:12px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+select{width:100%;margin:12px 0}
+button{background:#173966;color:white;cursor:pointer;border:0;margin:5px}
+.permissions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.permissions label{background:#f4f7fb;padding:12px;border-radius:8px}
+#message{margin:15px 0;font-weight:bold}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h2>JEPNU</h2>
+<p>لوحة إدارة المشرفين</p>
+</header>
+
+<main>
+<div class="panel">
+<h3>التحقق من حساب المالك</h3>
+<p id="account">جارٍ التحقق من تسجيل الدخول...</p>
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="panel">
+<h3>اختيار طالب مسجل</h3>
+<select id="students">
+<option value="">اختر الطالب</option>
+</select>
+<button onclick="loadPermissions()">عرض صلاحيات الطالب</button>
+</div>
+
+<div class="panel">
+<h3>صلاحيات المشرف</h3>
+<div class="permissions">
+<label><input type="checkbox" id="can_view_lectures"> مشاهدة المحاضرات</label>
+<label><input type="checkbox" id="can_upload_lectures"> رفع المحاضرات</label>
+<label><input type="checkbox" id="can_edit_lectures"> تعديل المحاضرات</label>
+<label><input type="checkbox" id="can_delete_lectures"> حذف المحاضرات</label>
+<label><input type="checkbox" id="can_create_exams"> إنشاء الامتحانات</label>
+<label><input type="checkbox" id="can_edit_exams"> تعديل الامتحانات</label>
+<label><input type="checkbox" id="can_delete_exams"> حذف الامتحانات</label>
+<label><input type="checkbox" id="can_view_students"> مشاهدة الطلاب</label>
+<label><input type="checkbox" id="can_manage_students"> إدارة الطلاب</label>
+<label><input type="checkbox" id="can_view_reports"> مشاهدة التقارير</label>
+</div>
+<button onclick="savePermissions()">حفظ الصلاحيات</button>
+<button onclick="removeModerator()" style="background:#a52b36">إلغاء صلاحيات المشرف</button>
+</div>
+</div>
+
+<div id="message"></div>
+</main>
+
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'ضع رابط مشروع Supabase هنا';
+const SUPABASE_KEY = 'ضع Publishable Key هنا';
+
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const fields = [
+'can_view_lectures','can_upload_lectures',
+'can_edit_lectures','can_delete_lectures',
+'can_create_exams','can_edit_exams',
+'can_delete_exams','can_view_students',
+'can_manage_students','can_view_reports'
+];
+
+let ownerId = null;
+
+const message = text => {
+document.getElementById('message').textContent = text;
+};
+
+async function start() {
+const {data:{user},error} = await db.auth.getUser();
+
+if(error || !user) {
+document.getElementById('account').textContent =
+'يجب تسجيل الدخول أولاً إلى حساب المالك.';
+return;
+}
+
+const {data:profile,error:profileError} = await db
+.from('profiles')
+.select('id,role')
+.eq('id',user.id)
+.single();
+
+if(profileError || profile?.role !== 'admin') {
+document.getElementById('account').textContent =
+'غير مسموح بالدخول. هذه الصفحة للمالك فقط.';
+return;
+}
+
+ownerId = user.id;
+document.getElementById('account').textContent =
+'تم التحقق من حساب المالك.';
+document.getElementById('dashboard').classList.remove('hidden');
+
+const {data:students,error:studentsError} = await db
+.from('profiles')
+.select('id,display_name,student_id')
+.order('display_name');
+
+if(studentsError) {
+message('تعذر تحميل الطلاب: '+studentsError.message);
+return;
+}
+
+const select = document.getElementById('students');
+
+students.filter(s=>s.id!==ownerId).forEach(s=>{
+const option=document.createElement('option');
+option.value=s.id;
+option.textContent=
+`${s.display_name || 'طالب'} — ${s.student_id || ''}`;
+select.appendChild(option);
+});
+}
+
+window.loadPermissions = async function() {
+const id=document.getElementById('students').value;
+if(!id){message('اختر طالباً أولاً');return;}
+
+const {data,error}=await db
+.from('moderator_permissions')
+.select('*')
+.eq('user_id',id)
+.maybeSingle();
+
+if(error){message(error.message);return;}
+
+fields.forEach(f=>{
+document.getElementById(f).checked=!!data?.[f];
+});
+
+message(data?'تم تحميل الصلاحيات الحالية':'هذا الطالب ليس مشرفاً بعد.');
+};
+
+window.savePermissions = async function() {
+const id=document.getElementById('students').value;
+if(!id || !ownerId){message('اختر طالباً أولاً');return;}
+
+const record={user_id:id};
+fields.forEach(f=>{
+record[f]=document.getElementById(f).checked;
+});
+
+const {error}=await db
+.from('moderator_permissions')
+.upsert(record,{onConflict:'user_id'});
+
+message(error?'تعذر الحفظ: '+error.message:'تم حفظ الصلاحيات.');
+};
+
+window.removeModerator = async function() {
+const id=document.getElementById('students').value;
+if(!id || !ownerId){message('اختر طالباً أولاً');return;}
+if(!confirm('هل تريد إلغاء جميع صلاحيات هذا المشرف؟'))return;
+
+const {error}=await db
+.from('moderator_permissions')
+.delete()
+.eq('user_id',id);
+
+message(error?'تعذر الإلغاء: '+error.message:'تم إلغاء صلاحيات المشرف.');
+};
+
+start();
+</script>
+</body>
+</html>
