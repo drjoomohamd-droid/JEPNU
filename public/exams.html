@@ -20,7 +20,8 @@ button:disabled{opacity:.5}
 .gold{background:#d7ad58;color:#101d3a}
 .question{border:1px solid #e3e8f0;border-radius:12px;padding:15px;margin:15px 0}
 .option{display:block;background:#f5f7fb;padding:10px;margin:8px 0;border-radius:8px}
-.result{padding:15px;background:#edf5ff;border-radius:10px;margin:15px 0;white-space:pre-wrap}
+.option input{width:auto;margin-left:8px}
+.result{padding:15px;background:#edf5ff;border-radius:10px;margin:15px 0;white-space:pre-wrap;line-height:1.9}
 .wrong{border:1px solid #dc7777}
 .correct{border:1px solid #65ae83}
 .pending{border:1px solid #d7ad58;background:#fffaf0}
@@ -77,6 +78,18 @@ button:disabled{opacity:.5}
 </select>
 </div>
 
+<div id="fillFields" class="hidden">
+<input id="fillAnswer" placeholder="اكتب الإجابة الصحيحة">
+</div>
+
+<div id="trueFalseFields" class="hidden">
+<select id="trueFalseAnswer">
+<option value="">اختر الإجابة الصحيحة</option>
+<option value="true">صح</option>
+<option value="false">خطأ</option>
+</select>
+</div>
+
 <div id="essayFields" class="hidden">
 <textarea id="expectedAnswer" placeholder="الإجابة النموذجية (اختياري)"></textarea>
 <textarea id="essayRubric" placeholder="عناصر التصحيح أو ملاحظات المصحح (اختياري)"></textarea>
@@ -125,13 +138,16 @@ let questions=[];
 let currentExam=null;
 let lastDetails=[];
 let lastScore=null;
+let submitted=false;
 
 async function init(){
  const {data,error}=await db.auth.getUser();
+
  if(error||!data.user){
   say('يجب تسجيل الدخول أولاً لاستخدام الامتحانات.');
   return;
  }
+
  user=data.user;
  await loadPublished();
 }
@@ -172,10 +188,22 @@ async function loadPublished(){
 }
 
 $('questionType').onchange=()=>{
- const essay=$('questionType').value==='essay';
- $('mcqFields').classList.toggle('hidden',essay);
- $('essayFields').classList.toggle('hidden',!essay);
+ const type=$('questionType').value;
+
+ $('mcqFields').classList.toggle('hidden',type!=='mcq');
+ $('fillFields').classList.toggle('hidden',type!=='fill');
+ $('trueFalseFields').classList.toggle('hidden',type!=='truefalse');
+ $('essayFields').classList.toggle('hidden',type!=='essay');
 };
+
+function typeName(type){
+ return {
+  mcq:'اختيار من متعدد',
+  fill:'أكمل',
+  truefalse:'صح أم خطأ',
+  essay:'مقالي'
+ }[type]||'اختيار من متعدد';
+}
 
 function renderPreview(){
  $('questionCount').textContent='عدد الأسئلة: '+questions.length;
@@ -186,9 +214,16 @@ function renderPreview(){
   d.className='question';
 
   const p=document.createElement('p');
-  p.textContent=(i+1)+'. ['+(q.type==='essay'?'مقالي':'اختيار من متعدد')+'] '+q.text;
+  p.textContent=(i+1)+'. ['+typeName(q.type)+'] '+q.text;
 
-  d.append(p);
+  const del=document.createElement('button');
+  del.textContent='حذف السؤال';
+  del.onclick=()=>{
+   questions.splice(i,1);
+   renderPreview();
+  };
+
+  d.append(p,del);
   $('questionPreview').append(d);
  });
 }
@@ -227,6 +262,41 @@ $('addQuestion').onclick=()=>{
 
   ['optionA','optionB','optionC','optionD'].forEach(id=>$(id).value='');
   $('correctAnswer').value='';
+
+ }else if(type==='fill'){
+  const answer=$('fillAnswer').value.trim();
+
+  if(!answer){
+   say('اكتب الإجابة الصحيحة لسؤال أكمل.');
+   return;
+  }
+
+  questions.push({
+   id:crypto.randomUUID(),
+   type:'fill',
+   text,
+   correct:answer
+  });
+
+  $('fillAnswer').value='';
+
+ }else if(type==='truefalse'){
+  const answer=$('trueFalseAnswer').value;
+
+  if(answer===''){
+   say('حدد هل الإجابة صح أم خطأ.');
+   return;
+  }
+
+  questions.push({
+   id:crypto.randomUUID(),
+   type:'truefalse',
+   text,
+   correct:answer==='true'
+  });
+
+  $('trueFalseAnswer').value='';
+
  }else{
   questions.push({
    id:crypto.randomUUID(),
@@ -242,7 +312,7 @@ $('addQuestion').onclick=()=>{
 
  $('questionText').value='';
  renderPreview();
- say('تمت إضافة السؤال.');
+ say('تمت إضافة السؤال بنجاح.');
 };
 
 $('saveExam').onclick=async()=>{
@@ -257,7 +327,7 @@ $('saveExam').onclick=async()=>{
  const {error}=await db.from('exams').insert({
   owner_id:user.id,
   title,
-  payload:{version:2,questions},
+  payload:{version:3,questions},
   visibility:'private'
  });
 
@@ -278,6 +348,7 @@ function startExam(exam){
  }
 
  currentExam=exam;
+ submitted=false;
  $('activeTitle').textContent=exam.title;
  $('examQuestions').innerHTML='';
  $('resultArea').classList.add('hidden');
@@ -290,7 +361,9 @@ function startExam(exam){
   heading.textContent=(i+1)+'. '+q.text;
   box.append(heading);
 
-  if(q.type==='essay'){
+  const type=q.type||'mcq';
+
+  if(type==='essay'){
    const label=document.createElement('p');
    label.textContent='سؤال مقالي - اكتب إجابتك:';
    box.append(label);
@@ -299,6 +372,30 @@ function startExam(exam){
    area.id='answer_'+i;
    area.placeholder='اكتب إجابتك هنا...';
    box.append(area);
+
+  }else if(type==='fill'){
+   const input=document.createElement('input');
+   input.id='answer_'+i;
+   input.placeholder='اكتب الإجابة هنا';
+   box.append(input);
+
+  }else if(type==='truefalse'){
+   ['true','false'].forEach(value=>{
+    const label=document.createElement('label');
+    label.className='option';
+
+    const radio=document.createElement('input');
+    radio.type='radio';
+    radio.name='answer_'+i;
+    radio.value=value;
+
+    label.append(
+     radio,
+     document.createTextNode(value==='true'?'صح':'خطأ')
+    );
+    box.append(label);
+   });
+
   }else{
    (q.options||[]).forEach((option,j)=>{
     const label=document.createElement('label');
@@ -321,16 +418,42 @@ function startExam(exam){
  $('examArea').scrollIntoView({behavior:'smooth'});
 }
 
+function normalizeAnswer(value){
+ return String(value??'').trim().toLowerCase();
+}
+
+function answerText(a){
+ if(a.student_answer===null||a.student_answer==='')return 'لم تجب';
+
+ if(a.type==='mcq'){
+  return a.options?.[a.student_answer]??'لم تجب';
+ }
+
+ if(a.type==='truefalse'){
+  return a.student_answer===true?'صح':'خطأ';
+ }
+
+ return String(a.student_answer);
+}
+
+function correctText(a){
+ if(a.type==='mcq')return a.options?.[a.correct_answer]??'';
+ if(a.type==='truefalse')return a.correct_answer?'صح':'خطأ';
+ return String(a.correct_answer??'');
+}
+
 $('submitExam').onclick=async()=>{
- if(!currentExam||!user)return;
+ if(!currentExam||!user||submitted)return;
 
  const list=currentExam.payload.questions;
 
  const details=list.map((q,i)=>{
-  if(q.type==='essay'){
+  const type=q.type||'mcq';
+
+  if(type==='essay'){
    return {
     id:String(q.id??i),
-    type:'essay',
+    type,
     text:q.text,
     options:[],
     student_answer:$('answer_'+i).value.trim(),
@@ -341,6 +464,38 @@ $('submitExam').onclick=async()=>{
    };
   }
 
+  if(type==='fill'){
+   const answer=$('answer_'+i).value.trim();
+   const correctAnswer=String(q.correct??'').trim();
+
+   return {
+    id:String(q.id??i),
+    type,
+    text:q.text,
+    options:[],
+    student_answer:answer,
+    correct_answer:correctAnswer,
+    is_correct:normalizeAnswer(answer)===normalizeAnswer(correctAnswer),
+    explanation:q.explanation||''
+   };
+  }
+
+  if(type==='truefalse'){
+   const selected=document.querySelector('input[name="answer_'+i+'"]:checked');
+   const answer=selected?selected.value==='true':null;
+
+   return {
+    id:String(q.id??i),
+    type,
+    text:q.text,
+    options:[],
+    student_answer:answer,
+    correct_answer:Boolean(q.correct),
+    is_correct:answer===Boolean(q.correct),
+    explanation:q.explanation||''
+   };
+  }
+
   const selected=document.querySelector('input[name="answer_'+i+'"]:checked');
   const answer=selected?Number(selected.value):null;
 
@@ -348,7 +503,7 @@ $('submitExam').onclick=async()=>{
    id:String(q.id??i),
    type:'mcq',
    text:q.text,
-   options:q.options,
+   options:q.options||[],
    student_answer:answer,
    correct_answer:Number(q.correct),
    is_correct:answer===Number(q.correct),
@@ -356,17 +511,20 @@ $('submitExam').onclick=async()=>{
   };
  });
 
- const mcqs=details.filter(x=>x.type==='mcq');
- const correct=mcqs.filter(x=>x.is_correct).length;
- const score=mcqs.length?correct/mcqs.length*100:null;
+ submitted=true;
+ $('submitExam').disabled=true;
+
+ const objective=details.filter(x=>x.type!=='essay');
+ const correct=objective.filter(x=>x.is_correct).length;
+ const score=objective.length?correct/objective.length*100:null;
 
  lastDetails=details;
  lastScore=score;
 
  $('score').textContent=
   (score===null
-   ?'لا توجد أسئلة اختيار من متعدد للتصحيح الآلي.'
-   :'درجة الاختيار من متعدد: '+score.toFixed(2)+' من 100 — '+correct+' من '+mcqs.length+' صحيحة.')
+   ?'لا توجد أسئلة موضوعية للتصحيح الآلي.'
+   :'درجتك: '+score.toFixed(2)+' من 100 — '+correct+' من '+objective.length+' صحيحة.')
   +' الأسئلة المقالية: '+details.filter(x=>x.type==='essay').length+' بانتظار التصحيح.';
 
  $('review').innerHTML='';
@@ -380,11 +538,7 @@ $('submitExam').onclick=async()=>{
   box.append(title);
 
   const answer=document.createElement('p');
-  answer.textContent='إجابتك: '+(
-   a.type==='essay'
-    ?(a.student_answer||'لم تجب')
-    :(a.student_answer===null?'لم تجب':a.options[a.student_answer])
-  );
+  answer.textContent='إجابتك: '+answerText(a);
   box.append(answer);
 
   if(a.type==='essay'){
@@ -397,9 +551,10 @@ $('submitExam').onclick=async()=>{
     model.textContent='الإجابة النموذجية: '+a.expectedAnswer;
     box.append(model);
    }
+
   }else{
    const correctAnswer=document.createElement('p');
-   correctAnswer.textContent='الإجابة الصحيحة: '+a.options[a.correct_answer];
+   correctAnswer.textContent='الإجابة الصحيحة: '+correctText(a);
    box.append(correctAnswer);
 
    if(!a.is_correct){
@@ -443,6 +598,7 @@ async function saveAttempt(score,details){
    type:a.type,
    text:a.text,
    options:a.options,
+   correctAnswer:a.correct_answer,
    expectedAnswer:a.expectedAnswer||'',
    rubric:a.explanation||''
   },
@@ -459,7 +615,7 @@ async function saveAttempt(score,details){
  if(answerError){
   say('تم حفظ المحاولة، لكن تعذر حفظ الإجابات: '+answerError.message);
  }else{
-  say('تم حفظ المحاولة والإجابات، والأسئلة المقالية بانتظار التصحيح.');
+  say('تم حفظ المحاولة والإجابات بنجاح.');
  }
 }
 
@@ -476,10 +632,11 @@ async function explainMistake(a){
  const question=
   'اشرح لطالب صيدلة السؤال التالي بالتفصيل:\n'+
   a.text+
-  '\nالاختيارات: '+a.options.join(' | ')+
-  '\nإجابة الطالب: '+(a.student_answer===null?'لم يجب':a.options[a.student_answer])+
-  '\nالإجابة الصحيحة: '+a.options[a.correct_answer]+
-  '\nوضح سبب صحة الإجابة الصحيحة وخطأ إجابة الطالب.';
+  '\nنوع السؤال: '+typeName(a.type)+
+  '\nإجابة الطالب: '+answerText(a)+
+  '\nالإجابة الصحيحة: '+correctText(a)+
+  '\n'+(a.explanation?'ملاحظات: '+a.explanation+'\n':'')+
+  'وضح سبب صحة الإجابة الصحيحة وسبب خطأ إجابة الطالب، وقدم شرحاً تعليمياً واضحاً.';
 
  try{
   const response=await fetch('/api/ai',{
@@ -536,12 +693,25 @@ function printDocument(title,blocks){
 }
 
 function examPrintBlocks(list){
- return list.map(q=>({
-  text:q.text,
-  lines:q.type==='essay'
-   ?['سؤال مقالي: __________________________________________','________________________________________________________']
-   :(q.options||[]).map((o,i)=>String.fromCharCode(65+i)+'. '+o)
- }));
+ return list.map(q=>{
+  const type=q.type||'mcq';
+  let lines=[];
+
+  if(type==='essay'){
+   lines=[
+    'سؤال مقالي: __________________________________________',
+    '________________________________________________________'
+   ];
+  }else if(type==='fill'){
+   lines=['الإجابة: __________________________________________'];
+  }else if(type==='truefalse'){
+   lines=['(   ) صح                 (   ) خطأ'];
+  }else{
+   lines=(q.options||[]).map((o,i)=>String.fromCharCode(65+i)+'. '+o);
+  }
+
+  return {text:q.text,lines};
+ });
 }
 
 $('printDraft').onclick=()=>{
@@ -568,10 +738,13 @@ $('printResult').onclick=()=>{
  const blocks=lastDetails.map(a=>({
   text:a.text,
   lines:a.type==='essay'
-   ?['إجابة الطالب: '+(a.student_answer||'لم يجب'),'الحالة: بانتظار التصحيح']
+   ?[
+    'إجابة الطالب: '+(a.student_answer||'لم يجب'),
+    'الحالة: بانتظار التصحيح'
+   ]
    :[
-    'إجابة الطالب: '+(a.student_answer===null?'لم يجب':a.options[a.student_answer]),
-    'الإجابة الصحيحة: '+a.options[a.correct_answer],
+    'إجابة الطالب: '+answerText(a),
+    'الإجابة الصحيحة: '+correctText(a),
     'النتيجة: '+(a.is_correct?'صحيح':'خطأ')
    ]
  }));
