@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d3a">
+<title>JEPNU | الامتحانات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#17243d;font-family:Cairo,sans-serif}
+header{background:#101d3a;color:white;padding:20px;text-align:center}
+main{max-width:850px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:15px;margin-bottom:18px;box-shadow:0 3px 15px #0001}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #dce2ec;border-radius:9px;font-family:inherit}
+button{padding:11px 18px;border:0;border-radius:9px;background:#173966;color:white;font-family:inherit;cursor:pointer;margin:5px}
+button:disabled{opacity:.5}
+.gold{background:#d7ad58;color:#101d3a}
+.question{border:1px solid #e3e8f0;border-radius:12px;padding:15px;margin:15px 0}
+.option{display:block;background:#f5f7fb;padding:10px;margin:8px 0;border-radius:8px}
+.result{padding:15px;background:#edf5ff;border-radius:10px;margin:15px 0}
+.wrong{border:1px solid #dc7777}
+.correct{border:1px solid #65ae83}
+.hidden{display:none}
+#message{padding:12px;line-height:1.8}
+small{color:#66748a}
+</style>
+</head>
+<body>
+
+<header>
+<h2>JEPNU</h2>
+<p>الامتحانات والتقييم الذكي</p>
+</header>
+
+<main>
+<div class="card">
+<h3>امتحانات المنصة</h3>
+<div id="publishedExams">جاري تحميل الامتحانات...</div>
+</div>
+
+<div class="card">
+<h3>إنشاء امتحان تدريبي شخصي</h3>
+<input id="examTitle" placeholder="عنوان الامتحان">
+<input id="questionText" placeholder="اكتب السؤال">
+<input id="optionA" placeholder="الاختيار الأول">
+<input id="optionB" placeholder="الاختيار الثاني">
+<input id="optionC" placeholder="الاختيار الثالث">
+<input id="optionD" placeholder="الاختيار الرابع">
+<select id="correctAnswer">
+<option value="">اختر الإجابة الصحيحة</option>
+<option value="0">الأول</option>
+<option value="1">الثاني</option>
+<option value="2">الثالث</option>
+<option value="3">الرابع</option>
+</select>
+<button class="gold" id="addQuestion">إضافة السؤال</button>
+<div id="questionCount">عدد الأسئلة: 0</div>
+<div id="questionPreview"></div>
+<button id="saveExam">حفظ الامتحان الشخصي</button>
+</div>
+
+<div class="card hidden" id="examArea">
+<h3 id="activeTitle"></h3>
+<div id="examQuestions"></div>
+<button class="gold" id="submitExam">إنهاء الامتحان وتصحيح الإجابات</button>
+</div>
+
+<div class="card hidden" id="resultArea">
+<h3>نتيجة الامتحان</h3>
+<div id="score" class="result"></div>
+<div id="review"></div>
+</div>
+
+<div id="message"></div>
+<button onclick="location.href='/'">العودة للرئيسية</button>
+</main>
+
+<script type="module">
+import {createClient} from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const db=createClient(
+'https://wvlasmqmwdekkbiwjtmc.supabase.co',
+'sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn'
+);
+
+const $=id=>document.getElementById(id);
+const say=t=>$('message').textContent=t;
+
+let user=null;
+let questions=[];
+let currentExam=null;
+
+async function init(){
+const {data,error}=await db.auth.getUser();
+if(error||!data.user){
+say('يجب تسجيل الدخول أولاً لاستخدام الامتحانات.');
+return;
+}
+user=data.user;
+await loadPublished();
+}
+
+async function loadPublished(){
+const {data,error}=await db
+.from('exams')
+.select('id,title,payload,visibility,owner_id')
+.eq('visibility','public')
+.order('created_at',{ascending:false});
+
+if(error){
+$('publishedExams').textContent='تعذر تحميل الامتحانات: '+error.message;
+return;
+}
+if(!data.length){
+$('publishedExams').textContent='لا توجد امتحانات منشورة حاليًا.';
+return;
+}
+
+$('publishedExams').innerHTML='';
+data.forEach(exam=>{
+const item=document.createElement('div');
+item.className='question';
+const title=document.createElement('h4');
+title.textContent=exam.title;
+const btn=document.createElement('button');
+btn.textContent='ابدأ الامتحان';
+btn.onclick=()=>startExam(exam);
+item.append(title,btn);
+$('publishedExams').append(item);
+});
+}
+
+function renderPreview(){
+$('questionCount').textContent='عدد الأسئلة: '+questions.length;
+$('questionPreview').innerHTML='';
+questions.forEach((q,i)=>{
+const d=document.createElement('div');
+d.className='question';
+const p=document.createElement('p');
+p.textContent=(i+1)+'. '+q.text;
+d.append(p);
+$('questionPreview').append(d);
+});
+}
+
+$('addQuestion').onclick=()=>{
+const text=$('questionText').value.trim();
+const options=[
+$('optionA').value.trim(),
+$('optionB').value.trim(),
+$('optionC').value.trim(),
+$('optionD').value.trim()
+];
+const correct=$('correctAnswer').value;
+
+if(!text||options.some(x=>!x)||correct===''){
+say('أكمل السؤال والاختيارات والإجابة الصحيحة.');
+return;
+}
+
+questions.push({
+id:crypto.randomUUID(),
+text,options,correct:Number(correct)
+});
+
+['questionText','optionA','optionB','optionC','optionD'].forEach(id=>$(id).value='');
+$('correctAnswer').value='';
+renderPreview();
+say('تمت إضافة السؤال.');
+};
+
+$('saveExam').onclick=async()=>{
+if(!user)return say('سجل الدخول أولاً.');
+const title=$('examTitle').value.trim();
+if(!title||!questions.length)
+return say('اكتب عنوان الامتحان وأضف سؤالاً واحداً على الأقل.');
+
+const {error}=await db.from('exams').insert({
+owner_id:user.id,
+title,
+payload:{questions},
+visibility:'private'
+});
+
+if(error)return say('تعذر حفظ الامتحان: '+error.message);
+
+questions=[];
+$('examTitle').value='';
+renderPreview();
+say('تم حفظ الامتحان الشخصي بنجاح.');
+};
+
+function startExam(exam){
+const list=exam.payload?.questions;
+if(!Array.isArray(list)||!list.length){
+say('محتوى هذا الامتحان غير صالح أو غير متاح.');
+return;
+}
+currentExam=exam;
+$('activeTitle').textContent=exam.title;
+$('examQuestions').innerHTML='';
+$('resultArea').classList.add('hidden');
+
+list.forEach((q,i)=>{
+const box=document.createElement('div');
+box.className='question';
+const heading=document.createElement('h4');
+heading.textContent=(i+1)+'. '+q.text;
+box.append(heading);
+
+(q.options||[]).forEach((option,j)=>{
+const label=document.createElement('label');
+label.className='option';
+const radio=document.createElement('input');
+radio.type='radio';
+radio.name='answer_'+i;
+radio.value=j;
+label.append(radio,document.createTextNode(option));
+box.append(label);
+});
+$('examQuestions').append(box);
+});
+
+$('examArea').classList.remove('hidden');
+$('examArea').scrollIntoView({behavior:'smooth'});
+}
+
+$('submitExam').onclick=async()=>{
+if(!currentExam||!user)return;
+const list=currentExam.payload.questions;
+const answers=list.map((q,i)=>{
+const selected=document.querySelector(
+'input[name="answer_'+i+'"]:checked'
+);
+return selected?Number(selected.value):null;
+});
+
+const details=list.map((q,i)=>({
+id:String(q.id??i),
+text:q.text,
+options:q.options,
+student_answer:answers[i],
+correct_answer:Number(q.correct),
+is_correct:answers[i]===Number(q.correct),
+explanation:q.explanation||''
+}));
+
+const correct=details.filter(x=>x.is_correct).length;
+const score=details.length?correct/details.length*100:0;
+
+$('score').textContent=
+`درجتك: ${score.toFixed(2)} من 100 — ${correct} من ${details.length} إجابات صحيحة`;
+
+$('review').innerHTML='';
+details.forEach((a,i)=>{
+const box=document.createElement('div');
+box.className='question '+(a.is_correct?'correct':'wrong');
+
+const title=document.createElement('h4');
+title.textContent=(i+1)+'. '+a.text;
+const answer=document.createElement('p');
+answer.textContent='إجابتك: '+
+(a.student_answer===null?'لم تجب':a.options[a.student_answer]);
+const correctAnswer=document.createElement('p');
+correctAnswer.textContent='الإجابة الصحيحة: '+a.options[a.correct_answer];
+
+box.append(title,answer,correctAnswer);
+
+if(!a.is_correct){
+const explain=document.createElement('button');
+explain.textContent='اشرح لي سبب الخطأ';
+explain.onclick=()=>explainMistake(a);
+box.append(explain);
+}
+$('review').append(box);
+});
+
+$('resultArea').classList.remove('hidden');
+$('resultArea').scrollIntoView({behavior:'smooth'});
+
+await saveAttempt(score,details);
+};
+
+async function saveAttempt(score,details){
+const {data:attempt,error}=await db
+.from('exam_attempts')
+.insert({
+exam_id:currentExam.id,
+student_id:user.id,
+score,
+total_questions:details.length
+})
+.select('id')
+.single();
+
+if(error){
+say('ظهرت النتيجة، لكن تعذر حفظ المحاولة: '+error.message);
+return;
+}
+
+const rows=details.map(a=>({
+attempt_id:attempt.id,
+question_id:a.id,
+question_snapshot:{
+text:a.text,
+options:a.options
+},
+student_answer:a.student_answer,
+correct_answer:a.correct_answer,
+is_correct:a.is_correct,
+explanation:a.explanation
+}));
+
+const {error:answerError}=await db
+.from('exam_attempt_answers')
+.insert(rows);
+
+if(answerError)
+say('تم حفظ المحاولة، لكن تعذر حفظ الإجابات: '+answerError.message);
+else
+say('تم تصحيح الامتحان وحفظ نتيجتك وأخطائك.');
+}
+
+async function explainMistake(a){
+say('جاري طلب شرح الخطأ...');
+const {data:{session}}=await db.auth.getSession();
+if(!session){
+say('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');
+return;
+}
+
+const question=
+`اشرح لطالب صيدلة السؤال التالي بالتفصيل:
+${a.text}
+الاختيارات: ${a.options.join(' | ')}
+إجابة الطالب: ${a.student_answer===null?'لم يجب':a.options[a.student_answer]}
+الإجابة الصحيحة: ${a.options[a.correct_answer]}
+وضح لماذا الإجابة الصحيحة صحيحة ولماذا إجابة الطالب خاطئة.`;
+
+try{
+const response=await fetch('/api/ai',{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+Authorization:'Bearer '+session.access_token
+},
+body:JSON.stringify({
+question,
+subject:'شرح أخطاء الامتحانات'
+})
+});
+const result=await response.json();
+if(!response.ok)throw new Error(result.error||'تعذر الشرح');
+const box=document.createElement('div');
+box.className='result';
+box.textContent=result.answer;
+$('review').append(box);
+}catch(error){
+say('تعذر الحصول على الشرح: '+error.message);
+}
+}
+
+init();
+</script>
+</body>
+</html>
