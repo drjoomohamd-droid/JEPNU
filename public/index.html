@@ -154,7 +154,14 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <div id="registerPanel">
 <h3>إنشاء حساب جديد</h3>
 <input id="studentName" type="text" placeholder="الاسم بالكامل" autocomplete="name">
-<input id="universityId" type="text" inputmode="numeric" maxlength="8" placeholder="الرقم الجامعي (8 أرقام)" autocomplete="off">
+<input id="universityId" type="text" inputmode="numeric" maxlength="8" placeholder="الرقم الجامعي (8 أرقام)" autocomplete="off"><select id="academicYear" required>
+  <option value="">اختر الفرقة الدراسية</option>
+  <option value="1">الفرقة الأولى</option>
+  <option value="2">الفرقة الثانية</option>
+  <option value="3">الفرقة الثالثة</option>
+  <option value="4">الفرقة الرابعة</option>
+  <option value="5">الفرقة الخامسة</option>
+</select>
 <input id="studentEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
 <input id="studentPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="new-password">
 <button class="btn gold" id="signupBtn" type="button">إنشاء الحساب</button>
