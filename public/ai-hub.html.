@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d3a"><title>JEPNU AI HUB</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#26344c;font-family:Cairo,sans-serif}
+header{background:linear-gradient(120deg,#101d3a,#244d78);color:#fff;padding:18px 0}
+.wrap{width:min(960px,94%);margin:auto}header a{color:#f0d18f;text-decoration:none;font-weight:800}
+.brand{display:flex;align-items:center;gap:12px;margin-top:14px}.brand img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}.brand h1{font-size:20px;margin:0}.brand small{color:#d9e4f2}
+.intro{padding:26px 0 12px}.intro h2{color:#101d3a;margin:0 0 5px}.muted{color:#778397;font-size:13px;line-height:1.9}
+.providers{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+.provider{background:#fff;border:1px solid #e5eaf2;border-radius:16px;padding:14px 7px;text-align:center;cursor:pointer;font:inherit;color:#26344c;box-shadow:0 6px 20px #101d3a08}
+.provider.active{border:2px solid #d7ad58}.symbol{height:42px;width:42px;border-radius:13px;margin:0 auto 8px;display:grid;place-items:center;font-size:25px;font-weight:900}
+.provider b{display:block;font-size:13px}.provider small{display:block;font-size:10px;color:#8490a2;margin-top:3px}
+.gem{background:#e9f1ff;color:#4285f4}.gpt{background:#e8f5ee;color:#16865b}.claude{background:#f8eee6;color:#b86b42}.gamma{background:#eeeafd;color:#7155c8}.jepnu{background:#101d3a;color:#f0d18f}
+.panel{background:#fff;border:1px solid #e6ebf2;border-radius:18px;padding:20px;box-shadow:0 8px 28px #101d3a0a;margin-bottom:25px}
+.panel h3{margin:0 0 5px;color:#101d3a}.panel select,.panel textarea{width:100%;padding:12px;border:1px solid #dce3ed;border-radius:10px;font:inherit;margin:8px 0}
+.panel textarea{min-height:120px;resize:vertical}.panel button{background:#d7ad58;color:#101d3a;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:900;cursor:pointer}
+.panel button:disabled{opacity:.55}.answer{white-space:pre-wrap;line-height:2;background:#f4f7fb;border-radius:12px;padding:15px;margin-top:14px;min-height:55px;overflow-wrap:anywhere}
+.status{padding:10px 13px;border-radius:10px;background:#fff7e7;color:#77591e;font-size:12px;line-height:1.8;margin:12px 0}.foot{text-align:center;color:#8792a3;font-size:11px;padding:5px 0 25px}
+@media(max-width:650px){.providers{grid-template-columns:repeat(2,1fr)}.provider:last-child{grid-column:span 2}.panel{padding:15px}}
+</style></head>
+<body>
+<header><div class="wrap"><a href="/">← العودة إلى JEPNU</a>
+<div class="brand"><img src="https://epnu.edu.eg/wp-content/themes/astra-child-epnu/assets/img/logo.webp" alt="شعار جامعة شرق بورسعيد الأهلية">
+<div><h1>JEPNU AI HUB</h1><small>مساحة الذكاء الاصطناعي لطلاب الصيدلة</small></div></div></div></header>
+<main class="wrap">
+<section class="intro"><h2>كل أدواتك الذكية في مكان واحد</h2><p class="muted">اختر المساعد الذي تريد استخدامه. تبقى داخل JEPNU أثناء استخدام الخدمات المتصلة.</p></section>
+<div class="providers">
+<button class="provider" data-provider="gemini"><span class="symbol gem">✦</span><b>Gemini</b><small>Google AI</small></button>
+<button class="provider" data-provider="chatgpt"><span class="symbol gpt">◎</span><b>ChatGPT</b><small>OpenAI</small></button>
+<button class="provider" data-provider="claude"><span class="symbol claude">✳</span><b>Claude</b><small>Anthropic</small></button>
+<button class="provider" data-provider="gamma"><span class="symbol gamma">▧</span><b>Gamma</b><small>عروض وملخصات</small></button>
+<button class="provider active" data-provider="jepnu"><span class="symbol jepnu">Rx</span><b>JEPNU AI</b><small>متصل الآن</small></button>
+</div>
+<section class="panel">
+<h3 id="toolTitle">مساعد JEPNU الذكي</h3><p class="muted" id="toolDescription">اشرح محاضرة، اسأل عن نقطة علمية، أو اطلب أسئلة تدريبية.</p>
+<div id="notReady" class="status" hidden>هذه الخدمة لم يتم ربطها بعد. يلزم إعداد مفتاح API آمن داخل Cloudflare قبل تفعيلها للطلاب. لا تضع أي مفتاح داخل صفحة الموقع.</div>
+<div id="chatForm"><label for="subject">المادة الدراسية</label><select id="subject"><option>Organic Chemistry</option><option>Analytical Chemistry</option><option>Medicinal Plants</option><option>Pharmacy Orientation</option><option>Pharmacology</option><option>General Pharmacy</option></select>
+<label for="question">ماذا تريد من المساعد؟</label><textarea id="question" maxlength="4000" placeholder="مثال: اشرح SN1 وSN2 ثم أنشئ 10 أسئلة MCQ باللغة الإنجليزية..."></textarea>
+<button id="send">إرسال</button><div class="answer" id="answer">ستظهر الإجابة هنا.</div></div>
+</section><p class="foot">JEPNU AI HUB · مفاتيح الخدمات الخارجية تحفظ على الخادم فقط.</p>
+</main>
+<script type="module">
+import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://wvlasmqmwdekkbiwjtmc.supabase.co','sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn');
+const cards=[...document.querySelectorAll('.provider')],title=document.getElementById('toolTitle'),desc=document.getElementById('toolDescription'),notReady=document.getElementById('notReady'),form=document.getElementById('chatForm'),send=document.getElementById('send'),answer=document.getElementById('answer');
+const labels={gemini:['Gemini','مساعد Google — يحتاج ربط API رسمي.'],chatgpt:['ChatGPT','مساعد OpenAI — يحتاج ربط API رسمي.'],claude:['Claude','مساعد Anthropic — يحتاج ربط API رسمي.'],gamma:['Gamma','إنشاء عروض تقديمية — يحتاج ربط API رسمي.'],jepnu:['مساعد JEPNU الذكي','اشرح محاضرة، اسأل عن نقطة علمية، أو اطلب أسئلة تدريبية.']};
+function choose(name){cards.forEach(c=>c.classList.toggle('active',c.dataset.provider===name));title.textContent=labels[name][0];desc.textContent=labels[name][1];let ready=name==='jepnu';notReady.hidden=ready;form.hidden=!ready}
+cards.forEach(c=>c.addEventListener('click',()=>choose(c.dataset.provider)));
+send.addEventListener('click',async()=>{let text=document.getElementById('question').value.trim(),subject=document.getElementById('subject').value;if(!text){answer.textContent='اكتب طلبك أولاً.';return}send.disabled=true;send.textContent='جاري التفكير...';answer.textContent='جاري تجهيز الإجابة...';try{let{data:{session},error}=await db.auth.getSession();if(error)throw error;if(!session){answer.textContent='يجب تسجيل الدخول أولاً. ارجع للمنصة وسجّل الدخول.';return}let response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({question:text,subject})});let result=await response.json();if(!response.ok)throw Error(result.error||'حدث خطأ أثناء الاتصال بالمساعد.');answer.textContent=result.answer||'لم تصل إجابة.'}catch(e){answer.textContent='حدث خطأ: '+e.message}finally{send.disabled=false;send.textContent='إرسال'}});
+</script></body></html>
