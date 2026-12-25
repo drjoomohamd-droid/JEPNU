@@ -1,4 +1,3 @@
-
 (() => {
   if (window.__JEPNU_AI_STUDIO__) return;
   window.__JEPNU_AI_STUDIO__ = true;
@@ -25,6 +24,47 @@
     outline:3px solid #d7ad58;
     outline-offset:8px;
   }
+
+  /* شعار كلية الصيدلة بجانب هوية JEPNU */
+  .jepnu-college-logo{
+    width:48px;
+    height:48px;
+    object-fit:contain;
+    flex:0 0 48px;
+    border-radius:50%;
+    background:#fff;
+    padding:3px;
+    border:2px solid #d7ad58;
+    box-sizing:border-box;
+  }
+  .logo .jepnu-college-logo{
+    margin-inline-start:10px;
+  }
+  .jepnu-college-brand{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    width:100%;
+    margin:8px auto;
+    direction:rtl;
+    flex-wrap:wrap;
+  }
+  .jepnu-college-brand h1,
+  .jepnu-college-brand h2{
+    margin:0;
+  }
+  @media(max-width:480px){
+    .jepnu-college-logo{
+      width:40px;
+      height:40px;
+      flex-basis:40px;
+    }
+    .jepnu-college-brand{
+      gap:8px;
+    }
+  }
+
   #jepnu-studio{
     position:fixed;
     inset:0;
@@ -129,6 +169,7 @@
     font-size:10px;
     line-height:1.8;
   }
+
   #jepnu-ai-modal{
     position:fixed;
     inset:0;
@@ -153,47 +194,73 @@
   }
   #jepnu-ai-dialog h3{margin:0;color:#101d3a}
   #jepnu-ai-close{
-    float:left;border:0;border-radius:9px;
-    padding:8px 12px;cursor:pointer
+    float:left;
+    border:0;
+    border-radius:9px;
+    padding:8px 12px;
+    cursor:pointer;
   }
   #jepnu-ai-question{
-    width:100%;min-height:120px;
+    width:100%;
+    min-height:120px;
     box-sizing:border-box;
-    margin:12px 0;padding:12px;
-    border:1px solid #dce3ee;border-radius:12px;
+    margin:12px 0;
+    padding:12px;
+    border:1px solid #dce3ee;
+    border-radius:12px;
     font:14px Cairo,Arial,sans-serif;
   }
   #jepnu-ai-send{
-    padding:11px 20px;border:0;border-radius:10px;
-    color:white;background:#101d3a;
+    padding:11px 20px;
+    border:0;
+    border-radius:10px;
+    color:white;
+    background:#101d3a;
     font:700 13px Cairo,Arial,sans-serif;
     cursor:pointer;
   }
+  #jepnu-ai-send:disabled{
+    opacity:.65;
+    cursor:wait;
+  }
   #jepnu-ai-answer{
-    margin-top:12px;padding:13px;
-    min-height:30px;border-radius:12px;
-    background:#f3f6fb;white-space:pre-wrap;
-    line-height:2;overflow-wrap:anywhere;
+    margin-top:12px;
+    padding:13px;
+    min-height:30px;
+    border-radius:12px;
+    background:#f3f6fb;
+    white-space:pre-wrap;
+    line-height:2;
+    overflow-wrap:anywhere;
   }
   #jepnu-ai-toast{
-    position:fixed;z-index:1000010;
-    bottom:20px;left:15px;right:15px;
-    max-width:400px;margin:auto;
-    padding:13px;border-radius:12px;
-    background:#101d3a;color:white;
-    text-align:center;font:12px/1.8 Cairo,Arial,sans-serif;
+    position:fixed;
+    z-index:1000010;
+    bottom:20px;
+    left:15px;
+    right:15px;
+    max-width:400px;
+    margin:auto;
+    padding:13px;
+    border-radius:12px;
+    background:#101d3a;
+    color:white;
+    text-align:center;
+    font:12px/1.8 Cairo,Arial,sans-serif;
     display:none;
   }
   #jepnu-ai-footer-section{
     padding:45px 16px;
     background:linear-gradient(135deg,#101d3a,#1b3766);
-    color:white;text-align:center;
+    color:white;
+    text-align:center;
     font-family:Cairo,Arial,sans-serif;
   }
   #jepnu-ai-footer-section h2{color:#f0d18f}
   #jepnu-ai-footer-section p{color:#d6dfed;font-size:13px}
   #jepnu-ai-footer-section .studio-tools{
-    width:min(650px,100%);margin:22px auto 0;
+    width:min(650px,100%);
+    margin:22px auto 0;
   }
   @media(max-width:420px){
     #jepnu-studio-card{padding:20px 14px}
@@ -204,7 +271,58 @@
   const style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
-const studio = document.createElement("div");
+
+  /* إضافة لوجو الكلية بجانب اسم JEPNU في كل صفحة */
+  function addCollegeLogo(){
+    if(document.querySelector(".jepnu-college-logo")) return;
+
+    const logoImage = document.createElement("img");
+    logoImage.src = "/pharmacy-logo.jpg";
+    logoImage.alt = "شعار كلية الصيدلة";
+    logoImage.className = "jepnu-college-logo";
+    logoImage.loading = "eager";
+
+    /* الصفحة الرئيسية */
+    const homeLogo = document.querySelector(".logo");
+
+    if(homeLogo){
+      homeLogo.appendChild(logoImage);
+      return;
+    }
+
+    /* صفحات الإدارة والامتحانات والمساعد */
+    const headings = Array.from(
+      document.querySelectorAll("header h1, header h2")
+    );
+
+    const brandHeading = headings.find(element =>
+      element.textContent.toUpperCase().includes("JEPNU")
+    );
+
+    if(brandHeading && brandHeading.parentNode){
+      const brand = document.createElement("div");
+      brand.className = "jepnu-college-brand";
+
+      brandHeading.parentNode.insertBefore(brand,brandHeading);
+      brand.appendChild(logoImage);
+      brand.appendChild(brandHeading);
+      return;
+    }
+
+    /* حل احتياطي إذا اختلف شكل الهيدر */
+    const header = document.querySelector("header");
+
+    if(header){
+      const brand = document.createElement("div");
+      brand.className = "jepnu-college-brand";
+      brand.appendChild(logoImage);
+      header.prepend(brand);
+    }
+  }
+
+  addCollegeLogo();
+
+  /* إنشاء نافذة JEPNU AI STUDIO */
   const studio = document.createElement("div");
   studio.id = "jepnu-studio";
 
@@ -238,14 +356,16 @@ const studio = document.createElement("div");
   const openStudio = () => studio.classList.add("open");
   const closeStudio = () => studio.classList.remove("open");
 
+  /* ربط الدرع الكبير في الصفحة الرئيسية */
   const shield = document.querySelector(".hero .shield");
 
-  if (shield) {
+  if(shield){
     shield.setAttribute("role","button");
     shield.setAttribute("tabindex","0");
     shield.setAttribute("aria-label","فتح أدوات الذكاء الاصطناعي");
 
     shield.addEventListener("click",openStudio);
+
     shield.addEventListener("keydown",e => {
       if(e.key === "Enter" || e.key === " "){
         e.preventDefault();
@@ -261,8 +381,10 @@ const studio = document.createElement("div");
     if(e.target === studio) closeStudio();
   });
 
+  /* نافذة المساعد التعليمي */
   const modal = document.createElement("div");
   modal.id = "jepnu-ai-modal";
+
   modal.innerHTML = `
     <div id="jepnu-ai-dialog">
       <button id="jepnu-ai-close">إغلاق ×</button>
@@ -285,9 +407,12 @@ const studio = document.createElement("div");
   function notify(message){
     toast.textContent = message;
     toast.style.display = "block";
+
     clearTimeout(window.__jepnuToastTimer);
+
     window.__jepnuToastTimer = setTimeout(
-      () => toast.style.display = "none",4000
+      () => toast.style.display = "none",
+      4000
     );
   }
 
@@ -301,20 +426,35 @@ const studio = document.createElement("div");
       openAi();
       return;
     }
+
     const tool = tools.find(t => t.id === id);
-    notify(tool.name + " غير مربوطة بعد. تحتاج API رسمي لتفعيلها داخل JEPNU.");
+
+    if(tool){
+      notify(
+        tool.name +
+        " غير مربوطة بعد. تحتاج API رسمي لتفعيلها داخل JEPNU."
+      );
+    }
   }
 
+  /* تشغيل الأدوات من النافذة أو من قسم أسفل الصفحة */
   document.addEventListener("click",e => {
     const button = e.target.closest("[data-ai-tool]");
-    if(button) chooseTool(button.dataset.aiTool);
+
+    if(button){
+      chooseTool(button.dataset.aiTool);
+    }
   });
 
   document.getElementById("jepnu-ai-close")
-    .addEventListener("click",() => modal.classList.remove("open"));
+    .addEventListener("click",() => {
+      modal.classList.remove("open");
+    });
 
   modal.addEventListener("click",e => {
-    if(e.target === modal) modal.classList.remove("open");
+    if(e.target === modal){
+      modal.classList.remove("open");
+    }
   });
 
   document.addEventListener("keydown",e => {
@@ -324,9 +464,13 @@ const studio = document.createElement("div");
     }
   });
 
+  /* إرسال السؤال إلى المساعد */
   document.getElementById("jepnu-ai-send")
     .addEventListener("click",async () => {
-      const question = document.getElementById("jepnu-ai-question").value.trim();
+      const question = document
+        .getElementById("jepnu-ai-question")
+        .value.trim();
+
       const answer = document.getElementById("jepnu-ai-answer");
       const send = document.getElementById("jepnu-ai-send");
 
@@ -352,13 +496,16 @@ const studio = document.createElement("div");
         const {data:{session},error} = await db.auth.getSession();
 
         if(error) throw error;
-        if(!session) throw new Error("سجّل الدخول إلى JEPNU أولاً.");
+
+        if(!session){
+          throw new Error("سجّل الدخول إلى JEPNU أولاً.");
+        }
 
         const response = await fetch("/api/ai",{
           method:"POST",
           headers:{
             "Content-Type":"application/json",
-            Authorization:"Bearer "+session.access_token
+            Authorization:"Bearer " + session.access_token
           },
           body:JSON.stringify({
             question,
@@ -367,27 +514,44 @@ const studio = document.createElement("div");
         });
 
         const result = await response.json();
-        if(!response.ok) throw new Error(result.error || "تعذر الحصول على الإجابة.");
+
+        if(!response.ok){
+          throw new Error(
+            result.error || "تعذر الحصول على الإجابة."
+          );
+        }
 
         answer.textContent = result.answer || "لم تصل إجابة.";
 
       }catch(error){
-        answer.textContent = error.message || "حدث خطأ أثناء الاتصال.";
+        answer.textContent =
+          error.message || "حدث خطأ أثناء الاتصال.";
+
       }finally{
         send.disabled = false;
         send.textContent = "إرسال السؤال";
       }
     });
 
-  if(location.pathname === "/" || location.pathname.endsWith("/index.html")){
+  /* إضافة قسم الأدوات أسفل الصفحة الرئيسية فقط */
+  if(
+    location.pathname === "/" ||
+    location.pathname.endsWith("/index.html")
+  ){
     const footer = document.querySelector("footer");
 
-    if(footer && !document.getElementById("jepnu-ai-footer-section")){
+    if(
+      footer &&
+      !document.getElementById("jepnu-ai-footer-section")
+    ){
       const section = document.createElement("section");
       section.id = "jepnu-ai-footer-section";
+
       section.innerHTML = `
         <h2>JEPNU AI STUDIO</h2>
-        <p>أدوات الذكاء الاصطناعي في مكان واحد داخل منصتك التعليمية</p>
+        <p>
+          أدوات الذكاء الاصطناعي في مكان واحد داخل منصتك التعليمية
+        </p>
         <div class="studio-tools">
           ${tools.map(t => `
             <button class="studio-tool" data-ai-tool="${t.id}">
@@ -399,6 +563,7 @@ const studio = document.createElement("div");
             </button>
           `).join("")}
         </div>`;
+
       footer.parentNode.insertBefore(section,footer);
     }
   }
