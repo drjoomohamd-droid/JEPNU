@@ -106,6 +106,37 @@ export default {
       }
     }
 
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+const contentType = response.headers.get("content-type") || "";
+
+if (
+  contentType.includes("text/html") &&
+  response.status === 200
+) {
+  let html = await response.text();
+
+  if (!html.includes("/ai-dock.js")) {
+    const script = '<script src="/ai-dock.js" defer></script>';
+
+    if (/<\/body>/i.test(html)) {
+      html = html.replace(/<\/body>/i, script + "</body>");
+    } else {
+      html += script;
+    }
+  }
+
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  headers.delete("etag");
+
+  return new Response(html, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+return response;
   }
 };
