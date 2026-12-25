@@ -204,7 +204,7 @@
   const style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
-
+const studio = document.createElement("div");
   const studio = document.createElement("div");
   studio.id = "jepnu-studio";
 
