@@ -1,215 +1,405 @@
 
 (() => {
-  if (window.__JEPNU_AI_DOCK__) return;
-  window.__JEPNU_AI_DOCK__ = true;
+  if (window.__JEPNU_AI_STUDIO__) return;
+  window.__JEPNU_AI_STUDIO__ = true;
+
+  const tools = [
+    {id:"gemini",name:"Gemini",symbol:"✦",color:"#4285F4",desc:"مساعد Google"},
+    {id:"chatgpt",name:"ChatGPT",symbol:"◉",color:"#111827",desc:"مساعد OpenAI"},
+    {id:"claude",name:"Claude",symbol:"✳",color:"#B65C37",desc:"مساعد Anthropic"},
+    {id:"gamma",name:"Gamma",symbol:"▧",color:"#805AD5",desc:"العروض التقديمية"},
+    {id:"jepnu",name:"JEPNU AI",symbol:"Rx",color:"#147D64",desc:"مساعدك التعليمي"}
+  ];
 
   const css = `
-  #jepnu-ai-dock{position:fixed;right:16px;bottom:18px;z-index:99990;font-family:Cairo,Arial,sans-serif;direction:rtl}
-  #jepnu-ai-toggle{width:58px;height:58px;border:2px solid #d7ad58;border-radius:20px;background:linear-gradient(145deg,#172b50,#101d3a);color:#f4d58e;box-shadow:0 8px 28px #07132955;cursor:pointer;font-size:25px;font-weight:900}
-  #jepnu-ai-menu{display:none;position:absolute;right:0;bottom:70px;width:min(310px,calc(100vw - 32px));padding:15px;background:#fff;border:1px solid #e7ebf2;border-radius:20px;box-shadow:0 15px 45px #101d3a30;color:#17243d}
-  #jepnu-ai-menu.open{display:block;animation:jepnuPop .18s ease-out}
-  @keyframes jepnuPop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-  .jepnu-ai-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:900;color:#101d3a}
-  .jepnu-ai-head small{font-size:10px;color:#7c8798;font-weight:700}
-  .jepnu-ai-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-  .jepnu-ai-tool{border:1px solid #edf0f5;background:#f8f9fc;border-radius:14px;padding:10px 4px;cursor:pointer;color:#26344c;font:700 11px Cairo,Arial,sans-serif;min-width:0}
-  .jepnu-ai-tool:hover{border-color:#d7ad58;transform:translateY(-2px)}
-  .jepnu-ai-symbol{display:grid;place-items:center;width:36px;height:36px;margin:0 auto 5px;border-radius:12px;background:#eaf0f8;font-size:21px;font-weight:900}
-  .jepnu-ai-note{font-size:10px;color:#8791a1;text-align:center;margin:12px 0 0;line-height:1.7}
-  #jepnu-ai-modal{display:none;position:fixed;inset:0;z-index:100000;background:#071329aa;padding:18px;align-items:center;justify-content:center;font-family:Cairo,Arial,sans-serif}
+  .shield{
+    cursor:pointer;
+    transition:transform .3s,filter .3s;
+    outline:none;
+  }
+  .shield:hover{
+    transform:scale(1.06);
+    filter:drop-shadow(0 0 20px #d7ad5880);
+  }
+  .shield:focus-visible{
+    outline:3px solid #d7ad58;
+    outline-offset:8px;
+  }
+  #jepnu-studio{
+    position:fixed;
+    inset:0;
+    z-index:999999;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    background:#071329c9;
+    backdrop-filter:blur(9px);
+    font-family:Cairo,Arial,sans-serif;
+    direction:rtl;
+  }
+  #jepnu-studio.open{display:flex}
+  #jepnu-studio-card{
+    width:min(540px,100%);
+    max-height:88vh;
+    overflow:auto;
+    position:relative;
+    padding:25px;
+    border:1px solid #d7ad5870;
+    border-radius:25px;
+    color:white;
+    background:linear-gradient(145deg,#14294c,#0b1730);
+    box-shadow:0 25px 90px #0008;
+    animation:studioEnter .3s ease;
+  }
+  @keyframes studioEnter{
+    from{opacity:0;transform:translateY(20px) scale(.96)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+  #jepnu-studio-close{
+    position:absolute;
+    left:16px;
+    top:15px;
+    border:1px solid #ffffff30;
+    border-radius:50%;
+    width:36px;
+    height:36px;
+    color:white;
+    background:#ffffff12;
+    font-size:18px;
+    cursor:pointer;
+  }
+  .studio-brand{text-align:center;margin:8px 0 23px}
+  .studio-brand .rx{
+    width:58px;height:58px;
+    margin:auto auto 10px;
+    display:grid;place-items:center;
+    border:2px solid #d7ad58;
+    border-radius:18px;
+    color:#f0d18f;
+    font:bold 24px Arial;
+    background:#ffffff0c;
+  }
+  .studio-brand h2{
+    margin:0;color:#f0d18f;font-size:23px
+  }
+  .studio-brand p{
+    margin:6px 0;color:#cbd5e1;font-size:12px
+  }
+  .studio-tools{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+  }
+  .studio-tool{
+    min-height:112px;
+    padding:13px 6px;
+    border:1px solid #ffffff20;
+    border-radius:17px;
+    background:#ffffff0c;
+    color:white;
+    font:700 12px Cairo,Arial,sans-serif;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .studio-tool:hover{
+    transform:translateY(-4px);
+    border-color:#d7ad58;
+    background:#ffffff18;
+  }
+  .studio-icon{
+    width:43px;height:43px;
+    display:grid;place-items:center;
+    margin:0 auto 9px;
+    border-radius:14px;
+    background:white;
+    font-size:24px;
+    font-weight:900;
+  }
+  .studio-tool small{
+    display:block;
+    margin-top:4px;
+    color:#b9c5d8;
+    font-size:10px;
+  }
+  .studio-note{
+    text-align:center;
+    margin:19px 0 0;
+    color:#b9c5d8;
+    font-size:10px;
+    line-height:1.8;
+  }
+  #jepnu-ai-modal{
+    position:fixed;
+    inset:0;
+    z-index:1000000;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    background:#071329d9;
+    font-family:Cairo,Arial,sans-serif;
+    direction:rtl;
+  }
   #jepnu-ai-modal.open{display:flex}
-  #jepnu-ai-dialog{width:min(560px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:20px;padding:18px;direction:rtl;color:#17243d;box-shadow:0 20px 60px #0004}
+  #jepnu-ai-dialog{
+    width:min(540px,100%);
+    max-height:85vh;
+    overflow:auto;
+    padding:22px;
+    border-radius:20px;
+    background:white;
+    color:#17243d;
+  }
   #jepnu-ai-dialog h3{margin:0;color:#101d3a}
-  #jepnu-ai-close{float:left;border:0;background:#eef2f8;border-radius:10px;padding:7px 11px;cursor:pointer}
-  #jepnu-ai-question{width:100%;min-height:120px;resize:vertical;margin:14px 0;padding:12px;border:1px solid #dce3ee;border-radius:12px;font:14px Cairo,Arial,sans-serif;box-sizing:border-box}
-  #jepnu-ai-send{background:#101d3a;color:#fff;border:0;border-radius:11px;padding:11px 18px;font:700 13px Cairo,Arial,sans-serif;cursor:pointer}
-  #jepnu-ai-answer{white-space:pre-wrap;line-height:2;background:#f5f7fb;border-radius:12px;padding:12px;margin-top:12px;min-height:24px;font-size:13px;overflow-wrap:anywhere}
-  #jepnu-ai-toast{position:fixed;z-index:100010;bottom:88px;right:16px;max-width:min(330px,calc(100vw - 32px));background:#101d3a;color:white;padding:12px 15px;border-radius:12px;box-shadow:0 8px 25px #0003;font:12px/1.8 Cairo,Arial,sans-serif;display:none}
-  #jepnu-ai-footer-section{padding:48px 16px;background:linear-gradient(135deg,#101d3a,#1b3766);color:white;text-align:center;direction:rtl;font-family:Cairo,Arial,sans-serif}
-  #jepnu-ai-footer-section h2{margin:0 0 8px;color:#f0d18f;font-size:25px}
-  #jepnu-ai-footer-section p{margin:0 0 22px;color:#d6dfed;font-size:13px}
-  #jepnu-ai-footer-section .jepnu-ai-footer-grid{width:min(760px,100%);margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-  #jepnu-ai-footer-section .jepnu-ai-footer-item{background:#ffffff12;border:1px solid #ffffff25;border-radius:16px;padding:15px 6px;color:white;cursor:pointer;font:700 12px Cairo,Arial,sans-serif}
-  #jepnu-ai-footer-section .jepnu-ai-footer-item:hover{background:#ffffff20;border-color:#d7ad58}
-  #jepnu-ai-footer-section .jepnu-ai-symbol{background:#ffffff;color:#17243d}
-  #jepnu-ai-footer-section small{display:block;color:#cbd5e1;font-size:10px;margin-top:4px}
-  body.jepnu-ai-docked{padding-bottom:82px}
-  @media(max-width:520px){
-    #jepnu-ai-dock{right:12px;bottom:12px}
-    #jepnu-ai-toggle{width:53px;height:53px;border-radius:18px}
-    #jepnu-ai-footer-section{padding:36px 12px}
-    #jepnu-ai-footer-section h2{font-size:21px}
-    #jepnu-ai-footer-section .jepnu-ai-footer-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    #jepnu-ai-footer-section .jepnu-ai-footer-item{padding:12px 4px}
+  #jepnu-ai-close{
+    float:left;border:0;border-radius:9px;
+    padding:8px 12px;cursor:pointer
+  }
+  #jepnu-ai-question{
+    width:100%;min-height:120px;
+    box-sizing:border-box;
+    margin:12px 0;padding:12px;
+    border:1px solid #dce3ee;border-radius:12px;
+    font:14px Cairo,Arial,sans-serif;
+  }
+  #jepnu-ai-send{
+    padding:11px 20px;border:0;border-radius:10px;
+    color:white;background:#101d3a;
+    font:700 13px Cairo,Arial,sans-serif;
+    cursor:pointer;
+  }
+  #jepnu-ai-answer{
+    margin-top:12px;padding:13px;
+    min-height:30px;border-radius:12px;
+    background:#f3f6fb;white-space:pre-wrap;
+    line-height:2;overflow-wrap:anywhere;
+  }
+  #jepnu-ai-toast{
+    position:fixed;z-index:1000010;
+    bottom:20px;left:15px;right:15px;
+    max-width:400px;margin:auto;
+    padding:13px;border-radius:12px;
+    background:#101d3a;color:white;
+    text-align:center;font:12px/1.8 Cairo,Arial,sans-serif;
+    display:none;
+  }
+  #jepnu-ai-footer-section{
+    padding:45px 16px;
+    background:linear-gradient(135deg,#101d3a,#1b3766);
+    color:white;text-align:center;
+    font-family:Cairo,Arial,sans-serif;
+  }
+  #jepnu-ai-footer-section h2{color:#f0d18f}
+  #jepnu-ai-footer-section p{color:#d6dfed;font-size:13px}
+  #jepnu-ai-footer-section .studio-tools{
+    width:min(650px,100%);margin:22px auto 0;
+  }
+  @media(max-width:420px){
+    #jepnu-studio-card{padding:20px 14px}
+    .studio-tools{gap:8px}
+    .studio-tool{min-height:100px;font-size:11px}
   }`;
 
-  const style = document.createElement('style');
+  const style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
 
-  const tools = [
-    {id:'gemini',name:'Gemini',symbol:'✦',color:'#4285F4',desc:'مساعد Google'},
-    {id:'chatgpt',name:'ChatGPT',symbol:'◉',color:'#111827',desc:'مساعد OpenAI'},
-    {id:'claude',name:'Claude',symbol:'✳',color:'#B65C37',desc:'مساعد Anthropic'},
-    {id:'gamma',name:'Gamma',symbol:'▧',color:'#805AD5',desc:'العروض التقديمية'},
-    {id:'jepnu',name:'JEPNU AI',symbol:'Rx',color:'#147D64',desc:'يعمل داخل المنصة'}
-  ];
+  const studio = document.createElement("div");
+  studio.id = "jepnu-studio";
 
-  const makeTool = (t, cls) =>
-    '<button type="button" class="'+cls+'" data-ai-tool="'+t.id+'">' +
-    '<span class="jepnu-ai-symbol" style="color:'+t.color+'">'+t.symbol+'</span>' +
-    t.name +
-    (cls === 'jepnu-ai-footer-item' ? '<small>'+t.desc+'</small>' : '') +
-    '</button>';
+  studio.innerHTML = `
+    <div id="jepnu-studio-card">
+      <button id="jepnu-studio-close" aria-label="إغلاق">×</button>
+      <div class="studio-brand">
+        <div class="rx">Rx</div>
+        <h2>JEPNU AI STUDIO</h2>
+        <p>كل أدوات الذكاء الاصطناعي في مكان واحد</p>
+      </div>
+      <div class="studio-tools">
+        ${tools.map(t => `
+          <button class="studio-tool" data-ai-tool="${t.id}">
+            <span class="studio-icon" style="color:${t.color}">
+              ${t.symbol}
+            </span>
+            ${t.name}
+            <small>${t.desc}</small>
+          </button>
+        `).join("")}
+      </div>
+      <p class="studio-note">
+        اختر الأداة التي تريد استخدامها.
+        الخدمات الخارجية تحتاج ربط API رسمي قبل تشغيلها.
+      </p>
+    </div>`;
 
-  const dock = document.createElement('div');
-  dock.id = 'jepnu-ai-dock';
-  dock.innerHTML =
-    '<div id="jepnu-ai-menu">' +
-      '<div class="jepnu-ai-head"><span>✦ JEPNU AI STUDIO</span><small>أدواتك الذكية</small></div>' +
-      '<div class="jepnu-ai-grid">'+tools.map(t=>makeTool(t,'jepnu-ai-tool')).join('')+'</div>' +
-      '<p class="jepnu-ai-note">اختر الأداة. الخدمات الخارجية تحتاج ربط API رسمي قبل تفعيلها.</p>' +
-    '</div>' +
-    '<button id="jepnu-ai-toggle" type="button" aria-label="فتح أدوات الذكاء الاصطناعي" aria-expanded="false">✦</button>';
+  document.body.appendChild(studio);
 
-  document.body.appendChild(dock);
-  document.body.classList.add('jepnu-ai-docked');
+  const openStudio = () => studio.classList.add("open");
+  const closeStudio = () => studio.classList.remove("open");
 
-  const modal = document.createElement('div');
-  modal.id = 'jepnu-ai-modal';
-  modal.innerHTML =
-    '<div id="jepnu-ai-dialog">' +
-      '<button id="jepnu-ai-close" type="button">إغلاق ✕</button>' +
-      '<h3>✦ JEPNU AI</h3>' +
-      '<p style="font-size:12px;color:#788397">اسأل عن محاضراتك أو اطلب شرحًا أو تلخيصًا أو امتحانًا تدريبيًا.</p>' +
-      '<textarea id="jepnu-ai-question" placeholder="اكتب سؤالك هنا..."></textarea>' +
-      '<button id="jepnu-ai-send" type="button">إرسال السؤال</button>' +
-      '<div id="jepnu-ai-answer" aria-live="polite">سأعرض الإجابة هنا.</div>' +
-    '</div>';
+  const shield = document.querySelector(".hero .shield");
+
+  if (shield) {
+    shield.setAttribute("role","button");
+    shield.setAttribute("tabindex","0");
+    shield.setAttribute("aria-label","فتح أدوات الذكاء الاصطناعي");
+
+    shield.addEventListener("click",openStudio);
+    shield.addEventListener("keydown",e => {
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        openStudio();
+      }
+    });
+  }
+
+  document.getElementById("jepnu-studio-close")
+    .addEventListener("click",closeStudio);
+
+  studio.addEventListener("click",e => {
+    if(e.target === studio) closeStudio();
+  });
+
+  const modal = document.createElement("div");
+  modal.id = "jepnu-ai-modal";
+  modal.innerHTML = `
+    <div id="jepnu-ai-dialog">
+      <button id="jepnu-ai-close">إغلاق ×</button>
+      <h3>✦ JEPNU AI</h3>
+      <p style="font-size:12px;color:#788397">
+        اسأل عن محاضراتك أو اطلب شرحًا أو تلخيصًا أو امتحانًا تدريبيًا.
+      </p>
+      <textarea id="jepnu-ai-question"
+        placeholder="اكتب سؤالك هنا..."></textarea>
+      <button id="jepnu-ai-send">إرسال السؤال</button>
+      <div id="jepnu-ai-answer">سأعرض الإجابة هنا.</div>
+    </div>`;
 
   document.body.appendChild(modal);
 
-  const toast = document.createElement('div');
-  toast.id = 'jepnu-ai-toast';
+  const toast = document.createElement("div");
+  toast.id = "jepnu-ai-toast";
   document.body.appendChild(toast);
 
-  let toastTimer;
-
-  function notify(s) {
-    toast.textContent = s;
-    toast.style.display = 'block';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.style.display = 'none', 4500);
-  }
-
-  function openModal() {
-    modal.classList.add('open');
-    document.getElementById('jepnu-ai-menu').classList.remove('open');
-  }
-
-  function choose(id) {
-    if (id === 'jepnu') {
-      openModal();
-      return;
-    }
-
-    const t = tools.find(x => x.id === id);
-    notify(t.name + ' لم يتم ربطها بعد. سنفعّلها بعد إعداد API الرسمي ومفتاح الخدمة.');
-  }
-
-  document.getElementById('jepnu-ai-toggle').addEventListener('click', () => {
-    const menu = document.getElementById('jepnu-ai-menu');
-    menu.classList.toggle('open');
-    document.getElementById('jepnu-ai-toggle').setAttribute(
-      'aria-expanded',
-      menu.classList.contains('open') ? 'true' : 'false'
+  function notify(message){
+    toast.textContent = message;
+    toast.style.display = "block";
+    clearTimeout(window.__jepnuToastTimer);
+    window.__jepnuToastTimer = setTimeout(
+      () => toast.style.display = "none",4000
     );
-  });
+  }
 
-  document.getElementById('jepnu-ai-close').addEventListener('click', () => {
-    modal.classList.remove('open');
-  });
+  function openAi(){
+    closeStudio();
+    modal.classList.add("open");
+  }
 
-  modal.addEventListener('click', e => {
-    if (e.target === modal) modal.classList.remove('open');
-  });
-
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-ai-tool]');
-    if (b) choose(b.getAttribute('data-ai-tool'));
-  });
-
-  const send = document.getElementById('jepnu-ai-send');
-
-  send.addEventListener('click', async () => {
-    const q = document.getElementById('jepnu-ai-question').value.trim();
-    const out = document.getElementById('jepnu-ai-answer');
-
-    if (!q) {
-      out.textContent = 'اكتب سؤالك أولاً.';
+  function chooseTool(id){
+    if(id === "jepnu"){
+      openAi();
       return;
     }
+    const tool = tools.find(t => t.id === id);
+    notify(tool.name + " غير مربوطة بعد. تحتاج API رسمي لتفعيلها داخل JEPNU.");
+  }
 
-    send.disabled = true;
-    send.textContent = 'جارٍ التفكير...';
-    out.textContent = 'جاري تجهيز الإجابة...';
+  document.addEventListener("click",e => {
+    const button = e.target.closest("[data-ai-tool]");
+    if(button) chooseTool(button.dataset.aiTool);
+  });
 
-    try {
-      const {createClient} = await import(
-        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
-      );
+  document.getElementById("jepnu-ai-close")
+    .addEventListener("click",() => modal.classList.remove("open"));
 
-      const db = createClient(
-        'https://wvlasmqmwdekkbiwjtmc.supabase.co',
-        'sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn'
-      );
+  modal.addEventListener("click",e => {
+    if(e.target === modal) modal.classList.remove("open");
+  });
 
-      const {data:{session},error} = await db.auth.getSession();
-
-      if (error) throw error;
-      if (!session) throw new Error('سجّل الدخول إلى JEPNU أولاً لاستخدام المساعد.');
-
-      const response = await fetch('/api/ai', {
-        method:'POST',
-        headers:{
-          'Content-Type':'application/json',
-          Authorization:'Bearer '+session.access_token
-        },
-        body:JSON.stringify({
-          question:q,
-          subject:'مساعد JEPNU التعليمي'
-        })
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) throw new Error(result.error || 'تعذر الحصول على الإجابة');
-
-      out.textContent = result.answer || 'لم تصل إجابة.';
-
-    } catch (err) {
-      out.textContent = err.message || 'حدث خطأ أثناء الاتصال بالمساعد.';
-    } finally {
-      send.disabled = false;
-      send.textContent = 'إرسال السؤال';
+  document.addEventListener("keydown",e => {
+    if(e.key === "Escape"){
+      closeStudio();
+      modal.classList.remove("open");
     }
   });
 
-  if (location.pathname === '/' || location.pathname.endsWith('/index.html')) {
-    const footer = document.querySelector('footer');
+  document.getElementById("jepnu-ai-send")
+    .addEventListener("click",async () => {
+      const question = document.getElementById("jepnu-ai-question").value.trim();
+      const answer = document.getElementById("jepnu-ai-answer");
+      const send = document.getElementById("jepnu-ai-send");
 
-    if (footer && !document.getElementById('jepnu-ai-footer-section')) {
-      const section = document.createElement('section');
-      section.id = 'jepnu-ai-footer-section';
+      if(!question){
+        answer.textContent = "اكتب سؤالك أولاً.";
+        return;
+      }
 
-      section.innerHTML =
-        '<h2>JEPNU AI STUDIO</h2>' +
-        '<p>أدوات الذكاء الاصطناعي في مكان واحد — داخل منصتك التعليمية</p>' +
-        '<div class="jepnu-ai-footer-grid">' +
-        tools.map(t => makeTool(t,'jepnu-ai-footer-item')).join('') +
-        '</div>';
+      send.disabled = true;
+      send.textContent = "جارٍ التفكير...";
+      answer.textContent = "جاري تجهيز الإجابة...";
 
-      footer.parentNode.insertBefore(section, footer);
+      try{
+        const {createClient} = await import(
+          "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
+        );
+
+        const db = createClient(
+          "https://wvlasmqmwdekkbiwjtmc.supabase.co",
+          "sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn"
+        );
+
+        const {data:{session},error} = await db.auth.getSession();
+
+        if(error) throw error;
+        if(!session) throw new Error("سجّل الدخول إلى JEPNU أولاً.");
+
+        const response = await fetch("/api/ai",{
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json",
+            Authorization:"Bearer "+session.access_token
+          },
+          body:JSON.stringify({
+            question,
+            subject:"مساعد JEPNU التعليمي"
+          })
+        });
+
+        const result = await response.json();
+        if(!response.ok) throw new Error(result.error || "تعذر الحصول على الإجابة.");
+
+        answer.textContent = result.answer || "لم تصل إجابة.";
+
+      }catch(error){
+        answer.textContent = error.message || "حدث خطأ أثناء الاتصال.";
+      }finally{
+        send.disabled = false;
+        send.textContent = "إرسال السؤال";
+      }
+    });
+
+  if(location.pathname === "/" || location.pathname.endsWith("/index.html")){
+    const footer = document.querySelector("footer");
+
+    if(footer && !document.getElementById("jepnu-ai-footer-section")){
+      const section = document.createElement("section");
+      section.id = "jepnu-ai-footer-section";
+      section.innerHTML = `
+        <h2>JEPNU AI STUDIO</h2>
+        <p>أدوات الذكاء الاصطناعي في مكان واحد داخل منصتك التعليمية</p>
+        <div class="studio-tools">
+          ${tools.map(t => `
+            <button class="studio-tool" data-ai-tool="${t.id}">
+              <span class="studio-icon" style="color:${t.color}">
+                ${t.symbol}
+              </span>
+              ${t.name}
+              <small>${t.desc}</small>
+            </button>
+          `).join("")}
+        </div>`;
+      footer.parentNode.insertBefore(section,footer);
     }
   }
 })();
