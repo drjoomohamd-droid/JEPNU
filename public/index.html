@@ -7,20 +7,57 @@
 <meta name="theme-color" content="#101d3a">
 <title>JEPNU | Pharmacy Learning Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
 :root{--navy:#101d3a;--blue:#3978c8;--gold:#d7ad58;--light:#f5f7fb;--text:#26344c}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:'Cairo',sans-serif;background:var(--light);color:var(--text)}
 .container{width:min(1100px,92%);margin:auto}
+
 header{background:white;padding:15px 0;box-shadow:0 3px 20px #101d3a0d}
 nav{display:flex;justify-content:space-between;align-items:center;gap:15px}
 .logo{display:flex;align-items:center;gap:10px;color:var(--navy)}
-.logo svg{width:48px;height:55px}
+.logo svg{width:48px;height:55px;flex-shrink:0}
 .logo h2{margin:0;font-size:24px;font-weight:900}
 .logo small{color:#7a8495;font-size:10px}
-.links{display:flex;gap:24px}
+.college-logo{
+  width:48px;height:48px;object-fit:contain;
+  border-radius:50%;background:white;padding:3px;
+  border:2px solid var(--gold);flex-shrink:0
+}
+.links{display:flex;gap:24px;align-items:center}
 .links a{text-decoration:none;color:var(--text);font-size:13px;font-weight:700}
+
+/* زر البروفايل */
+.profile-area{position:relative;display:none}
+.profile-trigger{
+  width:44px;height:44px;border:1px solid #e4e9f1;
+  border-radius:13px;background:#f5f7fb;color:var(--navy);
+  display:grid;place-items:center;cursor:pointer;
+  font-size:22px;font-family:inherit;
+  transition:.2s
+}
+.profile-trigger:hover{border-color:var(--gold);background:#fffaf0}
+.profile-trigger svg{width:24px;height:24px}
+.profile-menu{
+  position:absolute;top:55px;left:0;width:min(340px,88vw);
+  background:white;border:1px solid #e6eaf1;
+  border-radius:16px;padding:18px;z-index:1000;
+  box-shadow:0 15px 45px #101d3a20;
+  display:none
+}
+.profile-menu.open{display:block}
+.profile-menu h3{margin:0 0 5px;color:var(--navy);font-size:17px}
+.profile-menu p{margin:0 0 15px;color:#788397;font-size:12px;overflow-wrap:anywhere}
+.profile-menu button{
+  width:100%;padding:11px;border:0;border-radius:9px;
+  font-family:inherit;font-weight:700;cursor:pointer;margin-top:8px
+}
+.profile-edit-btn{background:#101d3a;color:white}
+.profile-logout-btn{background:#fff0f0;color:#a42b2b}
+.profile-close-btn{background:#f1f4f8;color:#526078}
+
 .hero{background:linear-gradient(125deg,#101d3a,#1b3766,#285b91);color:white;padding:85px 0;overflow:hidden}
 .hero-content{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:40px}
 .tag{color:#f0d18f;font-weight:700;font-size:13px}
@@ -50,26 +87,88 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:15px}
 .about p{max-width:700px;margin:15px auto;line-height:2;color:#66748a;font-size:14px}
 .cta{margin:55px auto;padding:35px;border-radius:20px;text-align:center;background:var(--navy);color:white}
 .cta h2{color:var(--gold)}
+
 .auth-card{max-width:560px;margin:auto}
-.auth-card input,.auth-card select{display:block;width:100%;padding:13px;margin:12px 0;border:1px solid #dce2ec;border-radius:9px;font-family:inherit;font-size:14px;outline:none;background:white;color:var(--text)}
-.auth-card input:focus,.auth-card select:focus{border-color:var(--blue)}
+.auth-card input,.auth-card select,
+.profile-dialog input,.profile-dialog select{
+  display:block;width:100%;padding:13px;margin:12px 0;
+  border:1px solid #dce2ec;border-radius:9px;
+  font-family:inherit;font-size:14px;outline:none;
+  background:white;color:var(--text)
+}
+.auth-card input:focus,.auth-card select:focus,
+.profile-dialog input:focus,.profile-dialog select:focus{border-color:var(--blue)}
 .auth-card button{width:100%;margin-top:10px}
-.auth-card button:disabled{opacity:.6;cursor:wait}
+.auth-card button:disabled,.profile-dialog button:disabled{opacity:.6;cursor:wait}
 .auth-message{margin-top:18px;padding:12px;border-radius:9px;background:#f4f7fb;color:var(--navy);line-height:1.8;font-size:13px;min-height:20px;overflow-wrap:anywhere}
 .auth-divider{border:0;border-top:1px solid #e8edf4;margin:25px 0}
 #studentAccount,#resetPanel{display:none}
 .resend{background:#fff;color:var(--navy);border:1px solid var(--blue)}
 .text-button{background:none;color:var(--blue);border:0;cursor:pointer;font-family:inherit;font-weight:700}
+
+/* نافذة تعديل البروفايل */
+#profileModal{
+  position:fixed;inset:0;z-index:2000000;
+  display:none;align-items:center;justify-content:center;
+  padding:15px;background:#071329c9;
+  font-family:Cairo,Arial,sans-serif
+}
+#profileModal.open{display:flex}
+.profile-dialog{
+  width:min(480px,100%);max-height:88vh;overflow:auto;
+  padding:23px;background:white;border-radius:20px;
+  box-shadow:0 20px 70px #0005
+}
+.profile-dialog h2{margin:0;color:var(--navy);font-size:21px}
+.profile-dialog .subtitle{font-size:12px;color:#788397;line-height:1.8}
+.profile-dialog label{display:block;font-size:12px;font-weight:700;color:#536078;margin-top:13px}
+.profile-dialog input,.profile-dialog select{margin:6px 0}
+.profile-dialog input[readonly]{
+  background:#f1f4f8;color:#7c8799;cursor:not-allowed
+}
+.profile-dialog .profile-actions{display:grid;gap:9px;margin-top:18px}
+.profile-dialog .save-profile{
+  background:var(--navy);color:white;border:0;border-radius:10px;
+  padding:13px;font-family:inherit;font-weight:800;cursor:pointer
+}
+.profile-dialog .secondary-profile{
+  background:#edf1f6;color:#39465d;border:0;border-radius:10px;
+  padding:12px;font-family:inherit;font-weight:700;cursor:pointer
+}
+.profile-dialog .danger-profile{
+  background:#fff0f0;color:#a42b2b;border:0;border-radius:10px;
+  padding:12px;font-family:inherit;font-weight:700;cursor:pointer
+}
+#profileMessage{
+  padding:10px;border-radius:9px;background:#f4f7fb;
+  color:var(--navy);font-size:12px;line-height:1.8;
+  display:none;overflow-wrap:anywhere
+}
+.profile-divider{border:0;border-top:1px solid #e8edf4;margin:20px 0}
+.profile-hint{font-size:11px;color:#788397;line-height:1.8}
+
 footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size:12px}
+
 @media(max-width:750px){
-.links{display:none}.hero{padding:55px 0}
-.hero-content{grid-template-columns:1fr;text-align:center}
-.hero p{margin:auto}.actions{justify-content:center}
-.shield{width:155px}.cards{grid-template-columns:1fr}
-.heading h2{font-size:23px}
+  .links{display:none}
+  nav{gap:8px}
+  .logo{gap:6px}
+  .logo svg{width:39px;height:46px}
+  .logo h2{font-size:20px}
+  .logo small{font-size:8px}
+  .college-logo{width:39px;height:39px}
+  .hero{padding:55px 0}
+  .hero-content{grid-template-columns:1fr;text-align:center}
+  .hero p{margin:auto}
+  .actions{justify-content:center}
+  .shield{width:155px}
+  .cards{grid-template-columns:1fr}
+  .heading h2{font-size:23px}
+  .profile-menu{left:0;right:auto}
 }
 </style>
 </head>
+
 <body>
 <header>
 <div class="container">
@@ -80,13 +179,37 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <text x="32" y="43" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#f0d18f">Rx</text>
 <path d="M22 50h20" stroke="#3978c8" stroke-width="2"/>
 </svg>
-<div><h2>JEPNU</h2><small>PHARMACY LEARNING HUB</small></div>
+
+<img class="college-logo" src="/pharmacy-logo.jpg" alt="شعار كلية الصيدلة">
+
+<div>
+<h2>JEPNU</h2>
+<small>PHARMACY LEARNING HUB</small>
 </div>
+</div>
+
 <div class="links">
 <a href="#home">الرئيسية</a>
 <a href="#features">الأقسام</a>
 <a href="#account">حساب الطالب</a>
 <a href="#about">عن المنصة</a>
+</div>
+
+<div class="profile-area" id="profileArea">
+<button class="profile-trigger" id="profileTrigger" type="button" aria-label="الملف الشخصي" aria-expanded="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+<circle cx="12" cy="8" r="4"/>
+<path d="M4 21c0-4.2 3.3-7 8-7s8 2.8 8 7"/>
+</svg>
+</button>
+
+<div class="profile-menu" id="profileMenu">
+<h3 id="menuStudentName">حساب الطالب</h3>
+<p id="menuStudentEmail"></p>
+<button class="profile-edit-btn" id="openProfileBtn" type="button">عرض وتعديل بيانات الحساب</button>
+<button class="profile-logout-btn" id="menuLogoutBtn" type="button">تسجيل الخروج</button>
+<button class="profile-close-btn" id="closeProfileMenu" type="button">إغلاق</button>
+</div>
 </div>
 </nav>
 </div>
@@ -104,6 +227,7 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <a class="btn outline" href="#about">اعرف المزيد</a>
 </div>
 </div>
+
 <svg class="shield" viewBox="0 0 220 250" role="img" aria-label="شعار JEPNU">
 <path d="M110 8 205 42v78c0 58-37 98-95 122C52 218 15 178 15 120V42Z" fill="#0b1730" stroke="#d7ad58" stroke-width="5"/>
 <path d="M110 23 189 51v68c0 48-29 81-79 104-50-23-79-56-79-104V51Z" fill="none" stroke="#ffffff55" stroke-width="2"/>
@@ -119,6 +243,7 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <h2>كل أدوات دراستك في مكان واحد</h2>
 <p>بيئة تعليمية مصممة لتناسب احتياجات طلاب الصيدلة.</p>
 </div>
+
 <div class="cards">
 <div class="card">
 <div class="icon">▤</div>
@@ -126,12 +251,14 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <p>الوصول إلى المحاضرات والملفات الدراسية وتنظيمها.</p>
 <span class="status">قريباً</span>
 </div>
+
 <div class="card">
 <div class="icon">✎</div>
 <h3>الامتحانات والتقييم</h3>
 <p>اختبر معلوماتك وتابع مستواك من خلال امتحانات متنوعة.</p>
 <span class="status">قريباً</span>
 </div>
+
 <a class="card feature-link" href="/ai.html">
 <div class="icon">✧</div>
 <h3>مساعد الذكاء الاصطناعي</h3>
@@ -148,11 +275,13 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <h2>حساب الطالب</h2>
 <p>أنشئ حسابك للوصول إلى منصة JEPNU التعليمية.</p>
 </div>
-<div class="card auth-card">
+
+<div class="card auth-card" id="authCard">
 <div id="registerPanel">
 <h3>إنشاء حساب جديد</h3>
 <input id="studentName" type="text" placeholder="الاسم بالكامل" autocomplete="name">
 <input id="universityId" type="text" inputmode="numeric" maxlength="8" placeholder="الرقم الجامعي (8 أرقام)" autocomplete="off">
+
 <select id="academicYear" required>
 <option value="">اختر الفرقة الدراسية</option>
 <option value="1">الفرقة الأولى</option>
@@ -161,12 +290,15 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <option value="4">الفرقة الرابعة</option>
 <option value="5">الفرقة الخامسة</option>
 </select>
+
 <input id="studentEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
 <input id="studentPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="new-password">
 <button class="btn gold" id="signupBtn" type="button">إنشاء الحساب</button>
 <button class="btn resend" id="resendBtn" type="button">إعادة إرسال رسالة التأكيد</button>
 </div>
-<hr class="auth-divider">
+
+<hr class="auth-divider" id="authDivider">
+
 <div id="loginPanel">
 <h3>لديك حساب بالفعل؟</h3>
 <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
@@ -174,16 +306,18 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <button class="btn gold" id="loginBtn" type="button">تسجيل الدخول</button>
 <button class="text-button" id="forgotBtn" type="button">نسيت كلمة المرور؟</button>
 </div>
+
 <div id="resetPanel">
 <h3>تعيين كلمة مرور جديدة</h3>
 <input id="newPassword" type="password" placeholder="كلمة المرور الجديدة (6 أحرف على الأقل)" autocomplete="new-password">
 <button class="btn gold" id="savePasswordBtn" type="button">حفظ كلمة المرور الجديدة</button>
 </div>
+
 <div id="studentAccount">
 <h3>تم تسجيل دخولك</h3>
 <p id="studentEmailDisplay"></p>
-<button class="btn gold" id="logoutBtn" type="button">تسجيل الخروج</button>
 </div>
+
 <p class="auth-message" id="authMessage" aria-live="polite">جاري تجهيز نظام الحسابات...</p>
 </div>
 </div>
@@ -195,6 +329,7 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <p>JEPNU مشروع تعليمي مستقل يهدف إلى تطوير تجربة طلاب الصيدلة من خلال جمع مصادر الدراسة والأدوات التعليمية الحديثة في منصة واحدة. شعار الدرع ورمز الصيدلة هوية أصلية خاصة بالمشروع، وليس شعاراً رسمياً لأي جامعة.</p>
 </div>
 </section>
+
 <div class="container">
 <section class="cta">
 <h2>تعلّم. تطوّر. تميّز.</h2>
@@ -202,7 +337,53 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 </section>
 </div>
 </main>
+
 <footer>© 2026 JEPNU — Pharmacy Learning Hub</footer>
+
+<!-- نافذة الملف الشخصي -->
+<div id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+<div class="profile-dialog">
+<h2 id="profileTitle">الملف الشخصي</h2>
+<p class="subtitle">راجع بيانات حسابك وعدّل البيانات المسموح بتعديلها.</p>
+
+<label for="profileName">الاسم بالكامل</label>
+<input id="profileName" type="text" placeholder="الاسم بالكامل">
+
+<label for="profileEmail">البريد الإلكتروني الحالي</label>
+<input id="profileEmail" type="email" readonly>
+
+<label for="profileNewEmail">البريد الإلكتروني الجديد (اختياري)</label>
+<input id="profileNewEmail" type="email" placeholder="اتركه فارغاً إذا لم ترد تغييره">
+
+<label for="profileUniversityId">الرقم الجامعي</label>
+<input id="profileUniversityId" type="text" readonly>
+
+<label for="profileYear">الفرقة الدراسية</label>
+<select id="profileYear">
+<option value="1">الفرقة الأولى</option>
+<option value="2">الفرقة الثانية</option>
+<option value="3">الفرقة الثالثة</option>
+<option value="4">الفرقة الرابعة</option>
+<option value="5">الفرقة الخامسة</option>
+</select>
+
+<label for="profileNewPassword">كلمة مرور جديدة (اختياري)</label>
+<input id="profileNewPassword" type="password" autocomplete="new-password" placeholder="اتركها فارغة إذا لم ترد تغييرها">
+
+<p class="profile-hint">
+الرقم الجامعي وصلاحيات الحساب لا يمكن تعديلهما من هذه النافذة.
+تغيير البريد الإلكتروني قد يتطلب تأكيده من بريدك الجديد.
+</p>
+
+<div id="profileMessage" aria-live="polite"></div>
+
+<div class="profile-actions">
+<button class="save-profile" id="saveProfileBtn" type="button">حفظ التعديلات</button>
+<button class="secondary-profile" id="cancelProfileBtn" type="button">إغلاق</button>
+<button class="danger-profile" id="profileLogoutBtn" type="button">تسجيل الخروج</button>
+</div>
+</div>
+</div>
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -213,52 +394,156 @@ const REDIRECT_URL = window.location.origin + '/';
 
 const $ = id => document.getElementById(id);
 const msg = $('authMessage');
+
 const signupBtn = $('signupBtn');
 const loginBtn = $('loginBtn');
 const resendBtn = $('resendBtn');
-const logoutBtn = $('logoutBtn');
 const forgotBtn = $('forgotBtn');
 const savePasswordBtn = $('savePasswordBtn');
 
 let db;
 let recoveryMode = false;
+let currentUser = null;
+let currentProfile = null;
 
 function showMessage(message) {
   msg.textContent = message;
 }
 
-function setBusy(button, busy, normalText) {
+function setBusy(button,busy,normalText) {
   button.disabled = busy;
   button.textContent = busy ? 'جارٍ التنفيذ...' : normalText;
 }
 
+function showProfileMessage(message) {
+  const box = $('profileMessage');
+  box.textContent = message;
+  box.style.display = 'block';
+}
+
+function hideProfileMessage() {
+  $('profileMessage').style.display = 'none';
+}
+
 function showLoggedIn(user) {
+  currentUser = user;
+
   $('registerPanel').style.display = 'none';
   $('loginPanel').style.display = 'none';
   $('resetPanel').style.display = 'none';
-  $('studentAccount').style.display = 'block';
-  $('studentEmailDisplay').textContent = user.email || 'تم تسجيل الدخول';
+  $('studentAccount').style.display = 'none';
+  $('authDivider').style.display = 'none';
+
+  $('authCard').style.display = 'none';
+  $('profileArea').style.display = 'block';
+
+  $('menuStudentEmail').textContent = user.email || '';
+  $('menuStudentName').textContent =
+    user.user_metadata?.display_name || 'حساب الطالب';
+
+  loadProfile(user);
 }
 
 function showLoggedOut() {
+  currentUser = null;
+  currentProfile = null;
+
   $('registerPanel').style.display = 'block';
   $('loginPanel').style.display = 'block';
   $('resetPanel').style.display = 'none';
   $('studentAccount').style.display = 'none';
+  $('authDivider').style.display = 'block';
+
+  $('authCard').style.display = 'block';
+  $('profileArea').style.display = 'none';
+
+  closeProfileMenu();
+  closeProfileModal();
 }
 
 function showRecovery() {
   recoveryMode = true;
+
+  $('authCard').style.display = 'block';
+  $('profileArea').style.display = 'none';
   $('registerPanel').style.display = 'none';
   $('loginPanel').style.display = 'none';
   $('studentAccount').style.display = 'none';
+  $('authDivider').style.display = 'none';
   $('resetPanel').style.display = 'block';
+
   showMessage('اكتب كلمة المرور الجديدة.');
+}
+
+async function loadProfile(user) {
+  try {
+    const {data,error} = await db
+      .from('profiles')
+      .select('display_name,university_id,academic_year,role')
+      .eq('id',user.id)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    currentProfile = data || {};
+
+    $('menuStudentName').textContent =
+      currentProfile.display_name ||
+      user.user_metadata?.display_name ||
+      'حساب الطالب';
+
+    $('menuStudentEmail').textContent = user.email || '';
+
+  } catch(error) {
+    console.error('Profile loading error:',error);
+    currentProfile = {};
+    $('menuStudentName').textContent =
+      user.user_metadata?.display_name || 'حساب الطالب';
+  }
+}
+
+function openProfileMenu() {
+  $('profileMenu').classList.add('open');
+  $('profileTrigger').setAttribute('aria-expanded','true');
+}
+
+function closeProfileMenu() {
+  $('profileMenu').classList.remove('open');
+  $('profileTrigger').setAttribute('aria-expanded','false');
+}
+
+function openProfileModal() {
+  if(!currentUser) return;
+
+  const profile = currentProfile || {};
+
+  $('profileName').value =
+    profile.display_name ||
+    currentUser.user_metadata?.display_name ||
+    '';
+
+  $('profileEmail').value = currentUser.email || '';
+  $('profileNewEmail').value = '';
+  $('profileUniversityId').value = profile.university_id || '';
+
+  $('profileYear').value =
+    profile.academic_year ? String(profile.academic_year) : '1';
+
+  $('profileNewPassword').value = '';
+
+  hideProfileMessage();
+  closeProfileMenu();
+
+  $('profileModal').classList.add('open');
+}
+
+function closeProfileModal() {
+  $('profileModal').classList.remove('open');
 }
 
 async function initialize() {
   try {
-    db = createClient(SUPABASE_URL, SUPABASE_KEY);
+    db = createClient(SUPABASE_URL,SUPABASE_KEY);
 
     const {data,error} = await db.auth.getSession();
     if(error) throw error;
@@ -282,11 +567,141 @@ async function initialize() {
         showLoggedOut();
       }
     });
+
   } catch(error) {
-    showMessage('تعذر تشغيل نظام الحسابات: '+error.message);
+    showMessage('تعذر تشغيل نظام الحسابات: ' + error.message);
   }
 }
 
+/* فتح وإغلاق البروفايل */
+$('profileTrigger').addEventListener('click',() => {
+  if($('profileMenu').classList.contains('open')) {
+    closeProfileMenu();
+  } else {
+    openProfileMenu();
+  }
+});
+
+$('closeProfileMenu').addEventListener('click',closeProfileMenu);
+
+$('openProfileBtn').addEventListener('click',openProfileModal);
+
+$('cancelProfileBtn').addEventListener('click',closeProfileModal);
+
+$('profileModal').addEventListener('click',event => {
+  if(event.target === $('profileModal')) closeProfileModal();
+});
+
+document.addEventListener('click',event => {
+  const area = $('profileArea');
+  if(area && !area.contains(event.target)) closeProfileMenu();
+});
+
+document.addEventListener('keydown',event => {
+  if(event.key === 'Escape') {
+    closeProfileMenu();
+    closeProfileModal();
+  }
+});
+
+/* تعديل بيانات الملف الشخصي */
+$('saveProfileBtn').addEventListener('click',async () => {
+  if(!db || !currentUser) {
+    showProfileMessage('سجّل الدخول أولاً.');
+    return;
+  }
+
+  const name = $('profileName').value.trim();
+  const newEmail = $('profileNewEmail').value.trim();
+  const newPassword = $('profileNewPassword').value;
+  const academicYear = $('profileYear').value;
+
+  if(!name) {
+    showProfileMessage('اكتب الاسم بالكامل.');
+    return;
+  }
+
+  if(!/^[1-5]$/.test(academicYear)) {
+    showProfileMessage('اختر فرقة دراسية صحيحة.');
+    return;
+  }
+
+  if(newEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+    showProfileMessage('اكتب بريداً إلكترونياً صحيحاً.');
+    return;
+  }
+
+  if(newPassword && newPassword.length < 6) {
+    showProfileMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+    return;
+  }
+
+  const button = $('saveProfileBtn');
+  setBusy(button,true,'حفظ التعديلات');
+
+  try {
+    /* تحديث بيانات الملف الشخصي فقط */
+    const {error:profileError} = await db
+      .from('profiles')
+      .update({
+        display_name:name,
+        academic_year:Number(academicYear)
+      })
+      .eq('id',currentUser.id);
+
+    if(profileError) throw profileError;
+
+    /* تحديث الاسم في بيانات حساب المصادقة */
+    const {error:metadataError} = await db.auth.updateUser({
+      data:{display_name:name}
+    });
+
+    if(metadataError) throw metadataError;
+
+    /* طلب تغيير البريد الإلكتروني */
+    if(newEmail && newEmail.toLowerCase() !== (currentUser.email || '').toLowerCase()) {
+      const {error} = await db.auth.updateUser({email:newEmail});
+      if(error) throw error;
+
+      showProfileMessage(
+        'تم حفظ بياناتك. أرسلنا طلب تغيير البريد الإلكتروني؛ افتح رسالة التأكيد التي وصلت إلى بريدك الجديد.'
+      );
+    }
+
+    /* تغيير كلمة المرور عند إدخال كلمة جديدة */
+    if(newPassword) {
+      const {error} = await db.auth.updateUser({password:newPassword});
+      if(error) throw error;
+    }
+
+    await loadProfile(currentUser);
+
+    if(!newEmail && !newPassword) {
+      showProfileMessage('تم حفظ بيانات الملف الشخصي بنجاح.');
+    } else if(newPassword && !newEmail) {
+      showProfileMessage('تم حفظ البيانات وتغيير كلمة المرور بنجاح.');
+    } else if(newPassword && newEmail) {
+      showProfileMessage('تم حفظ البيانات وطلب تغيير البريد الإلكتروني وتغيير كلمة المرور.');
+    }
+
+    $('profileNewPassword').value = '';
+    $('profileNewEmail').value = '';
+
+  } catch(error) {
+    console.error('Profile update error:',error);
+
+    if(error.code === '42501') {
+      showProfileMessage('قاعدة البيانات لا تسمح بالتعديل حالياً. نحتاج مراجعة صلاحيات RLS في Supabase.');
+    } else {
+      showProfileMessage('تعذر حفظ التعديلات: ' + error.message);
+    }
+
+  } finally {
+    setBusy(button,false,'حفظ التعديلات');
+  }
+});
+
+/* تسجيل الطالب */
 $('universityId').addEventListener('input',event => {
   event.target.value = event.target.value.replace(/\D/g,'').slice(0,8);
 });
@@ -337,6 +752,7 @@ signupBtn.addEventListener('click',async () => {
     } else {
       showMessage('تم إرسال رسالة تأكيد الحساب إلى بريدك الإلكتروني.');
     }
+
   } catch(error) {
     if(error.message.includes('profiles_university_id_unique'))
       showMessage('هذا الرقم الجامعي مستخدم بالفعل في حساب آخر.');
@@ -345,102 +761,145 @@ signupBtn.addEventListener('click',async () => {
     else if(error.message.includes('Academic year must'))
       showMessage('اختر الفرقة الدراسية الصحيحة.');
     else
-      showMessage('تعذر إنشاء الحساب: '+error.message);
+      showMessage('تعذر إنشاء الحساب: ' + error.message);
+
   } finally {
     setBusy(signupBtn,false,'إنشاء الحساب');
   }
 });
 
+/* إعادة إرسال التأكيد */
 resendBtn.addEventListener('click',async () => {
   if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
+
   const email = $('studentEmail').value.trim();
   if(!email) return showMessage('اكتب بريدك الإلكتروني أولاً.');
 
   setBusy(resendBtn,true,'إعادة إرسال رسالة التأكيد');
+
   try {
     const {error} = await db.auth.resend({
       type:'signup',
       email,
       options:{emailRedirectTo:REDIRECT_URL}
     });
+
     if(error) throw error;
+
     showMessage('تم طلب إعادة إرسال رسالة التأكيد. افحص بريدك وصندوق Spam.');
+
   } catch(error) {
-    showMessage('تعذر إرسال الرسالة: '+error.message);
+    showMessage('تعذر إرسال الرسالة: ' + error.message);
+
   } finally {
     setBusy(resendBtn,false,'إعادة إرسال رسالة التأكيد');
   }
 });
 
+/* تسجيل الدخول */
 loginBtn.addEventListener('click',async () => {
   if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
+
   const email = $('loginEmail').value.trim();
   const password = $('loginPassword').value;
+
   if(!email || !password) return showMessage('اكتب البريد وكلمة المرور.');
 
   setBusy(loginBtn,true,'تسجيل الدخول');
+
   try {
     const {data,error} = await db.auth.signInWithPassword({email,password});
+
     if(error) throw error;
+
     showLoggedIn(data.user);
     showMessage('تم تسجيل الدخول بنجاح.');
+
   } catch(error) {
-    showMessage('تعذر تسجيل الدخول: '+error.message);
+    showMessage('تعذر تسجيل الدخول: ' + error.message);
+
   } finally {
     setBusy(loginBtn,false,'تسجيل الدخول');
   }
 });
 
+/* استعادة كلمة المرور */
 forgotBtn.addEventListener('click',async () => {
   if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
+
   const email = $('loginEmail').value.trim();
-  if(!email) return showMessage('اكتب بريدك الإلكتروني في خانة تسجيل الدخول أولاً.');
+
+  if(!email)
+    return showMessage('اكتب بريدك الإلكتروني في خانة تسجيل الدخول أولاً.');
 
   setBusy(forgotBtn,true,'نسيت كلمة المرور؟');
+
   try {
     const {error} = await db.auth.resetPasswordForEmail(email,{
       redirectTo:REDIRECT_URL
     });
+
     if(error) throw error;
+
     showMessage('تم طلب إرسال رابط استعادة كلمة المرور. افحص بريدك الإلكتروني.');
+
   } catch(error) {
-    showMessage('تعذر إرسال رابط الاستعادة: '+error.message);
+    showMessage('تعذر إرسال رابط الاستعادة: ' + error.message);
+
   } finally {
     setBusy(forgotBtn,false,'نسيت كلمة المرور؟');
   }
 });
 
+/* حفظ كلمة مرور الاستعادة */
 savePasswordBtn.addEventListener('click',async () => {
   if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
+
   const password = $('newPassword').value;
+
   if(password.length < 6)
     return showMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.');
 
   setBusy(savePasswordBtn,true,'حفظ كلمة المرور الجديدة');
+
   try {
     const {error} = await db.auth.updateUser({password});
+
     if(error) throw error;
+
     recoveryMode = false;
+
     showMessage('تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.');
+
     await db.auth.signOut();
     showLoggedOut();
+
   } catch(error) {
-    showMessage('تعذر تغيير كلمة المرور: '+error.message);
+    showMessage('تعذر تغيير كلمة المرور: ' + error.message);
+
   } finally {
     setBusy(savePasswordBtn,false,'حفظ كلمة المرور الجديدة');
   }
 });
 
-logoutBtn.addEventListener('click',async () => {
-  if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
+/* تسجيل الخروج من البروفايل */
+async function logout() {
+  if(!db) return;
+
   const {error} = await db.auth.signOut();
-  if(error) showMessage('تعذر تسجيل الخروج: '+error.message);
-  else {
+
+  if(error) {
+    showProfileMessage('تعذر تسجيل الخروج: ' + error.message);
+    showMessage('تعذر تسجيل الخروج: ' + error.message);
+  } else {
     recoveryMode = false;
     showLoggedOut();
     showMessage('تم تسجيل الخروج.');
   }
-});
+}
+
+$('menuLogoutBtn').addEventListener('click',logout);
+$('profileLogoutBtn').addEventListener('click',logout);
 
 initialize();
 </script>
