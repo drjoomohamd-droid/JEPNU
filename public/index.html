@@ -51,8 +51,8 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:15px}
 .cta{margin:55px auto;padding:35px;border-radius:20px;text-align:center;background:var(--navy);color:white}
 .cta h2{color:var(--gold)}
 .auth-card{max-width:560px;margin:auto}
-.auth-card input{display:block;width:100%;padding:13px;margin:12px 0;border:1px solid #dce2ec;border-radius:9px;font-family:inherit;font-size:14px;outline:none}
-.auth-card input:focus{border-color:var(--blue)}
+.auth-card input,.auth-card select{display:block;width:100%;padding:13px;margin:12px 0;border:1px solid #dce2ec;border-radius:9px;font-family:inherit;font-size:14px;outline:none;background:white;color:var(--text)}
+.auth-card input:focus,.auth-card select:focus{border-color:var(--blue)}
 .auth-card button{width:100%;margin-top:10px}
 .auth-card button:disabled{opacity:.6;cursor:wait}
 .auth-message{margin-top:18px;padding:12px;border-radius:9px;background:#f4f7fb;color:var(--navy);line-height:1.8;font-size:13px;min-height:20px;overflow-wrap:anywhere}
@@ -126,14 +126,12 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <p>الوصول إلى المحاضرات والملفات الدراسية وتنظيمها.</p>
 <span class="status">قريباً</span>
 </div>
-
 <div class="card">
 <div class="icon">✎</div>
 <h3>الامتحانات والتقييم</h3>
 <p>اختبر معلوماتك وتابع مستواك من خلال امتحانات متنوعة.</p>
 <span class="status">قريباً</span>
 </div>
-
 <a class="card feature-link" href="/ai.html">
 <div class="icon">✧</div>
 <h3>مساعد الذكاء الاصطناعي</h3>
@@ -154,13 +152,14 @@ footer{background:#0b162e;color:#aab6ca;text-align:center;padding:25px;font-size
 <div id="registerPanel">
 <h3>إنشاء حساب جديد</h3>
 <input id="studentName" type="text" placeholder="الاسم بالكامل" autocomplete="name">
-<input id="universityId" type="text" inputmode="numeric" maxlength="8" placeholder="الرقم الجامعي (8 أرقام)" autocomplete="off"><select id="academicYear" required>
-  <option value="">اختر الفرقة الدراسية</option>
-  <option value="1">الفرقة الأولى</option>
-  <option value="2">الفرقة الثانية</option>
-  <option value="3">الفرقة الثالثة</option>
-  <option value="4">الفرقة الرابعة</option>
-  <option value="5">الفرقة الخامسة</option>
+<input id="universityId" type="text" inputmode="numeric" maxlength="8" placeholder="الرقم الجامعي (8 أرقام)" autocomplete="off">
+<select id="academicYear" required>
+<option value="">اختر الفرقة الدراسية</option>
+<option value="1">الفرقة الأولى</option>
+<option value="2">الفرقة الثانية</option>
+<option value="3">الفرقة الثالثة</option>
+<option value="4">الفرقة الرابعة</option>
+<option value="5">الفرقة الخامسة</option>
 </select>
 <input id="studentEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
 <input id="studentPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="new-password">
@@ -297,14 +296,18 @@ signupBtn.addEventListener('click',async () => {
 
   const name = $('studentName').value.trim();
   const universityId = $('universityId').value.trim();
+  const academicYear = $('academicYear').value;
   const email = $('studentEmail').value.trim();
   const password = $('studentPassword').value;
 
-  if(!name || !universityId || !email || !password)
-    return showMessage('أكمل جميع البيانات المطلوبة.');
+  if(!name || !universityId || !academicYear || !email || !password)
+    return showMessage('أكمل جميع البيانات المطلوبة واختر الفرقة الدراسية.');
 
   if(!/^[0-9]{8}$/.test(universityId))
     return showMessage('الرقم الجامعي يجب أن يتكون من 8 أرقام بالضبط.');
+
+  if(!/^[1-5]$/.test(academicYear))
+    return showMessage('اختر فرقة دراسية صحيحة من الأولى إلى الخامسة.');
 
   if(password.length < 6)
     return showMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.');
@@ -320,7 +323,8 @@ signupBtn.addEventListener('click',async () => {
         emailRedirectTo:REDIRECT_URL,
         data:{
           display_name:name,
-          university_id:universityId
+          university_id:universityId,
+          academic_year:Number(academicYear)
         }
       }
     });
@@ -338,6 +342,8 @@ signupBtn.addEventListener('click',async () => {
       showMessage('هذا الرقم الجامعي مستخدم بالفعل في حساب آخر.');
     else if(error.message.includes('University ID must'))
       showMessage('اكتب الرقم الجامعي الصحيح المكون من 8 أرقام.');
+    else if(error.message.includes('Academic year must'))
+      showMessage('اختر الفرقة الدراسية الصحيحة.');
     else
       showMessage('تعذر إنشاء الحساب: '+error.message);
   } finally {
@@ -346,6 +352,7 @@ signupBtn.addEventListener('click',async () => {
 });
 
 resendBtn.addEventListener('click',async () => {
+  if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
   const email = $('studentEmail').value.trim();
   if(!email) return showMessage('اكتب بريدك الإلكتروني أولاً.');
 
@@ -366,6 +373,7 @@ resendBtn.addEventListener('click',async () => {
 });
 
 loginBtn.addEventListener('click',async () => {
+  if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
   const email = $('loginEmail').value.trim();
   const password = $('loginPassword').value;
   if(!email || !password) return showMessage('اكتب البريد وكلمة المرور.');
@@ -384,6 +392,7 @@ loginBtn.addEventListener('click',async () => {
 });
 
 forgotBtn.addEventListener('click',async () => {
+  if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
   const email = $('loginEmail').value.trim();
   if(!email) return showMessage('اكتب بريدك الإلكتروني في خانة تسجيل الدخول أولاً.');
 
@@ -402,6 +411,7 @@ forgotBtn.addEventListener('click',async () => {
 });
 
 savePasswordBtn.addEventListener('click',async () => {
+  if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
   const password = $('newPassword').value;
   if(password.length < 6)
     return showMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.');
@@ -422,6 +432,7 @@ savePasswordBtn.addEventListener('click',async () => {
 });
 
 logoutBtn.addEventListener('click',async () => {
+  if(!db) return showMessage('نظام الحسابات لم يكتمل تحميله.');
   const {error} = await db.auth.signOut();
   if(error) showMessage('تعذر تسجيل الخروج: '+error.message);
   else {
