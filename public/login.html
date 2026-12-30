@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d3a">
+<title>JEPNU | تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#101d3a;
+  --blue:#1b3766;
+  --gold:#d7ad58;
+  --light:#f3f6fb;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Cairo,sans-serif;
+  background:linear-gradient(145deg,#101d3a,#244d7d);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:25px 15px;
+}
+.container{
+  width:min(470px,100%);
+  background:white;
+  border-radius:25px;
+  padding:30px 24px;
+  box-shadow:0 20px 60px #0004;
+}
+.brand{text-align:center;margin-bottom:22px}
+.brand img{
+  width:105px;height:105px;
+  object-fit:contain;
+  border-radius:50%;
+  border:3px solid var(--gold);
+  padding:5px;
+  background:white;
+}
+.brand h1{
+  color:var(--navy);
+  margin:10px 0 0;
+  font-size:30px;
+  font-weight:900;
+}
+.brand p{color:#7b8798;font-size:12px;margin:3px}
+h2{color:var(--navy);font-size:23px;margin:15px 0 5px}
+.subtitle{color:#7b8798;font-size:13px;line-height:1.8;margin-bottom:20px}
+input,select{
+  display:block;width:100%;
+  padding:14px;
+  margin:12px 0;
+  border:1px solid #dce3ee;
+  border-radius:11px;
+  background:#fff;
+  font:14px Cairo,sans-serif;
+  outline:none;
+  color:#26344c;
+}
+input:focus,select:focus{border-color:#3978c8}
+button{
+  width:100%;
+  border:0;border-radius:11px;
+  padding:13px;
+  margin-top:12px;
+  background:var(--gold);
+  color:var(--navy);
+  font:800 15px Cairo,sans-serif;
+  cursor:pointer;
+}
+button:disabled{opacity:.6;cursor:wait}
+.secondary{
+  background:#edf2f9;
+  color:var(--navy);
+}
+.switch{
+  text-align:center;
+  margin-top:18px;
+  font-size:13px;
+  color:#65748b;
+}
+.switch button{
+  width:auto;
+  padding:0;
+  margin:0 5px;
+  background:none;
+  color:#2863a5;
+  font-size:13px;
+}
+.message{
+  margin-top:17px;
+  padding:12px;
+  border-radius:10px;
+  background:#f1f5fa;
+  color:var(--navy);
+  font-size:12px;
+  line-height:1.9;
+  overflow-wrap:anywhere;
+  min-height:20px;
+}
+.panel{display:none}
+.panel.active{display:block}
+.back{
+  text-align:center;
+  margin-top:18px;
+  font-size:11px;
+  color:#9aa4b3;
+}
+@media(max-width:380px){
+  .container{padding:24px 17px}
+  .brand img{width:85px;height:85px}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="brand">
+    <img src="/pharmacy-logo.jpg" alt="شعار كلية الصيدلة"
+         onerror="this.style.display='none'">
+    <h1>JEPNU</h1>
+    <p>PHARMACY LEARNING HUB</p>
+  </div>
+
+  <div id="loginPanel" class="panel active">
+    <h2>تسجيل الدخول</h2>
+    <p class="subtitle">أدخل بيانات حسابك للمتابعة.</p>
+
+    <input id="loginEmail" type="email"
+      placeholder="البريد الإلكتروني" autocomplete="username">
+
+    <input id="loginPassword" type="password"
+      placeholder="كلمة المرور" autocomplete="current-password">
+
+    <button id="loginBtn">تسجيل الدخول</button>
+
+    <div class="switch">
+      ليس لديك حساب؟
+      <button type="button" onclick="showPanel('registerPanel')">
+        إنشاء حساب جديد
+      </button>
+    </div>
+
+    <div class="switch">
+      <button type="button" onclick="showPanel('forgotPanel')">
+        نسيت كلمة المرور؟
+      </button>
+    </div>
+  </div>
+
+  <div id="registerPanel" class="panel">
+    <h2>إنشاء حساب جديد</h2>
+    <p class="subtitle">أدخل بياناتك لإنشاء حساب الطالب.</p>
+
+    <input id="studentName" placeholder="الاسم بالكامل"
+      autocomplete="name">
+
+    <input id="universityId" type="text" inputmode="numeric"
+      maxlength="8" placeholder="الرقم الجامعي (8 أرقام)">
+
+    <select id="academicYear">
+      <option value="">اختر الفرقة الدراسية</option>
+      <option value="1">الفرقة الأولى</option>
+      <option value="2">الفرقة الثانية</option>
+      <option value="3">الفرقة الثالثة</option>
+      <option value="4">الفرقة الرابعة</option>
+      <option value="5">الفرقة الخامسة</option>
+    </select>
+
+    <input id="registerEmail" type="email"
+      placeholder="البريد الإلكتروني" autocomplete="email">
+
+    <input id="registerPassword" type="password"
+      placeholder="كلمة المرور (6 أحرف على الأقل)"
+      autocomplete="new-password">
+
+    <button id="registerBtn">إنشاء الحساب</button>
+
+    <div class="switch">
+      لديك حساب بالفعل؟
+      <button type="button" onclick="showPanel('loginPanel')">
+        تسجيل الدخول
+      </button>
+    </div>
+  </div>
+
+  <div id="forgotPanel" class="panel">
+    <h2>استعادة كلمة المرور</h2>
+    <p class="subtitle">أدخل بريدك الإلكتروني لإرسال رابط الاستعادة.</p>
+    <input id="forgotEmail" type="email"
+      placeholder="البريد الإلكتروني">
+    <button id="forgotBtn">إرسال رابط الاستعادة</button>
+    <div class="switch">
+      <button type="button" onclick="showPanel('loginPanel')">
+        العودة لتسجيل الدخول
+      </button>
+    </div>
+  </div>
+
+  <div id="recoveryPanel" class="panel">
+    <h2>كلمة مرور جديدة</h2>
+    <p class="subtitle">اكتب كلمة المرور الجديدة لحسابك.</p>
+    <input id="newPassword" type="password"
+      placeholder="كلمة المرور الجديدة">
+    <button id="savePasswordBtn">حفظ كلمة المرور</button>
+  </div>
+
+  <div id="authMessage" class="message" aria-live="polite">
+    جاري تجهيز نظام الحسابات...
+  </div>
+
+  <div class="back">JEPNU © 2026</div>
+</div>
+
+<script type="module">
+import {createClient} from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const URL='https://wvlasmqmwdekkbiwjtmc.supabase.co';
+const KEY='sb_publishable_QbTEpTzDNK0W1Qw5IdnW_Q_u1CbY0Sn';
+const db=createClient(URL,KEY);
+
+const $=id=>document.getElementById(id);
+const msg=$('authMessage');
+
+function message(text){msg.textContent=text}
+
+window.showPanel=function(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  $(id).classList.add('active');
+  message('');
+};
+
+function busy(button,state,label){
+  button.disabled=state;
+  button.textContent=state?'جارٍ التنفيذ...':label;
+}
+
+async function initialize(){
+  try{
+    const {data,error}=await db.auth.getSession();
+    if(error)throw error;
+
+    if(location.hash.includes('type=recovery')){
+      showPanel('recoveryPanel');
+      message('أدخل كلمة المرور الجديدة.');
+    }else if(data.session){
+      location.replace('/');
+    }else{
+      showPanel('loginPanel');
+      message('أهلاً بك في JEPNU.');
+    }
+  }catch(error){
+    message('تعذر تجهيز الحساب: '+error.message);
+  }
+}
+
+$('universityId').addEventListener('input',e=>{
+  e.target.value=e.target.value.replace(/\D/g,'').slice(0,8);
+});
+
+$('loginBtn').addEventListener('click',async()=>{
+  const email=$('loginEmail').value.trim();
+  const password=$('loginPassword').value;
+  if(!email||!password)return message('اكتب البريد الإلكتروني وكلمة المرور.');
+
+  busy($('loginBtn'),true,'تسجيل الدخول');
+  try{
+    const {error}=await db.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    message('تم تسجيل الدخول بنجاح.');
+    location.replace('/');
+  }catch(error){
+    message('تعذر تسجيل الدخول: '+error.message);
+  }finally{
+    busy($('loginBtn'),false,'تسجيل الدخول');
+  }
+});
+
+$('registerBtn').addEventListener('click',async()=>{
+  const name=$('studentName').value.trim();
+  const universityId=$('universityId').value.trim();
+  const year=$('academicYear').value;
+  const email=$('registerEmail').value.trim();
+  const password=$('registerPassword').value;
+
+  if(!name||!universityId||!year||!email||!password)
+    return message('أكمل جميع البيانات المطلوبة.');
+
+  if(!/^[0-9]{8}$/.test(universityId))
+    return message('الرقم الجامعي يجب أن يتكون من 8 أرقام.');
+
+  if(password.length<6)
+    return message('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+
+  busy($('registerBtn'),true,'إنشاء الحساب');
+  try{
+    const {data,error}=await db.auth.signUp({
+      email,password,
+      options:{
+        emailRedirectTo:location.origin+'/login.html',
+        data:{
+          display_name:name,
+          university_id:universityId,
+          academic_year:Number(year)
+        }
+      }
+    });
+    if(error)throw error;
+
+    if(data.session){
+      message('تم إنشاء الحساب بنجاح.');
+      location.replace('/');
+    }else{
+      showPanel('loginPanel');
+      $('loginEmail').value=email;
+      message('تم إنشاء الحساب. افحص بريدك الإلكتروني لتأكيد الحساب أولاً.');
+    }
+  }catch(error){
+    if(error.message.includes('profiles_university_id_unique'))
+      message('هذا الرقم الجامعي مستخدم بالفعل.');
+    else
+      message('تعذر إنشاء الحساب: '+error.message);
+  }finally{
+    busy($('registerBtn'),false,'إنشاء الحساب');
+  }
+});
+
+$('forgotBtn').addEventListener('click',async()=>{
+  const email=$('forgotEmail').value.trim();
+  if(!email)return message('اكتب بريدك الإلكتروني أولاً.');
+
+  busy($('forgotBtn'),true,'إرسال رابط الاستعادة');
+  try{
+    const {error}=await db.auth.resetPasswordForEmail(email,{
+      redirectTo:location.origin+'/login.html'
+    });
+    if(error)throw error;
+    message('تم إرسال طلب الاستعادة. افحص بريدك الإلكتروني.');
+  }catch(error){
+    message('تعذر إرسال الرابط: '+error.message);
+  }finally{
+    busy($('forgotBtn'),false,'إرسال رابط الاستعادة');
+  }
+});
+
+$('savePasswordBtn').addEventListener('click',async()=>{
+  const password=$('newPassword').value;
+  if(password.length<6)
+    return message('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+
+  busy($('savePasswordBtn'),true,'حفظ كلمة المرور');
+  try{
+    const {error}=await db.auth.updateUser({password});
+    if(error)throw error;
+    message('تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول.');
+    await db.auth.signOut();
+    showPanel('loginPanel');
+  }catch(error){
+    message('تعذر تغيير كلمة المرور: '+error.message);
+  }finally{
+    busy($('savePasswordBtn'),false,'حفظ كلمة المرور');
+  }
+});
+
+initialize();
+</script>
+</body>
+</html>
